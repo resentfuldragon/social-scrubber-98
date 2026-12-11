@@ -429,8 +429,8 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
       auth?.state === 'signed_in' && acct
         ? h('span', {}, icon('check', 16), ` Signed in as ${acct.displayName}`)
         : acct
-          ? h('span', {}, icon('warning', 16), ` Showing cached comments for ${acct.displayName}. `, h('span', { class: 'muted', text: auth?.detail ?? 'Sign-in not checked in this session.' }))
-          : h('span', { class: 'muted' }, auth?.detail ?? 'Sign-in not checked yet. Click "Check Sign-in" or "Scan Comments".'),
+          ? h('span', {}, icon('warning', 16), ` Showing cached items for ${acct.displayName}. `, h('span', { class: 'muted', text: auth?.detail ?? 'Sign-in not checked in this session.' }))
+          : h('span', { class: 'muted' }, auth?.detail ?? 'Sign-in not checked yet. Click "Check Sign-in" or "Scan".'),
     );
     setText(sDisc.v, p.counts.discovered.toLocaleString());
     setText(sProc.v, p.counts.processed.toLocaleString());

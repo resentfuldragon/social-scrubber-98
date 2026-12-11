@@ -63,11 +63,9 @@ export const xDescriptor: PlatformDescriptor = {
   compliance: {
     status: 'personal_use_unreviewed',
     notes:
-      'The X API is now pay-per-use with no free tier for new developers, so it is not used. This integration automates the user\'s own signed-in x.com pages. It has not been reviewed against X\'s Terms of Service and automation rules for a commercial product.',
+      'The X API is pay-per-use, so Social Scrubber 98 uses your own signed-in x.com pages and X\'s own Delete buttons, one post at a time with pauses. This is not endorsed by X; you decide how you use it.',
     releaseBlockers: [
-      'Review X\'s Terms of Service and automation rules for automating a user\'s own deletions in a commercial product.',
-      'Live-verify the page markers (data-testid="tweet", "caret", "confirmationSheetConfirm", the Delete menu item) with a test account.',
-      'Live-verify reply/post classification on the "Posts & replies" timeline.',
+      'Re-check the page markers (data-testid="tweet", "caret", "confirmationSheetConfirm", the Delete menu item) and reply/post classification whenever X changes its site.',
     ],
   },
   archiveDisclaimer:

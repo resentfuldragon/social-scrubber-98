@@ -1,50 +1,78 @@
 # Installing Social Scrubber 98
 
-## Unsigned development build vs signed distribution
+Social Scrubber 98 runs in **Firefox 140 or newer on desktop** (Windows, macOS, Linux). Firefox for Android is not supported: the extension opens separate windows, which Android does not have.
 
-| | Unsigned development build | Signed distribution package |
-| --- | --- | --- |
-| Produced by | `pnpm build` / `pnpm package` (this repo) | Mozilla, after you submit the package to addons.mozilla.org (AMO) |
-| File | `apps/firefox-extension/dist/` or `artifacts/social-scrubber-98-<version>-firefox-unsigned.zip` | `.xpi` downloaded from AMO (listed or self-distributed "unlisted") |
-| Install in release Firefox | Only temporarily via `about:debugging` (removed on restart) | Permanently, like any add-on |
-| Automatic updates | No | Yes (AMO, or your own `update_url` for unlisted) |
-| Intended for | Development and testing | End users |
+## Install (everyone)
 
-Release and Beta Firefox **require** a Mozilla signature for permanent installs. Do not distribute the unsigned ZIP to end users.
+1. Open the [latest release](https://github.com/resentfuldragon/social-scrubber-98/releases/latest).
+2. Click `social-scrubber-98-<version>.xpi`. Firefox asks whether to add **Social Scrubber 98**. Click **Add**.
+   - Firefox lists the sites the add-on may use: `old.reddit.com`, `www.reddit.com`, `myactivity.google.com`, `x.com` and `bsky.app`. It only acts on them when you start a scan or an operation.
+3. Pin the toolbar icon (a monitor with an eraser) from the Extensions (puzzle piece) menu, click it, and choose **Open Control Panel**.
 
-## 1. Temporary installation (development)
+The release file is signed by Mozilla, so it installs permanently like any other add-on. It does not update itself; check the Releases page for new versions. Once the add-on is listed on addons.mozilla.org, installing from there gives automatic updates.
+
+### First run
+
+1. Sign in to YouTube (Google), Reddit, X and/or Bluesky in Firefox as you normally would.
+2. In the Control Panel, open a platform tab and click **Check Sign-in**.
+3. Choose a **Target** (posts, comments or both, where the platform has both) and **Scan**.
+4. Filter, select, **Export Backup…**, then **Start Operation…**.
+
+Start with a few items and look at the result on the site before running large jobs. Deletions cannot be undone.
+
+If a platform tab shows **Grant Access…**, Firefox has not allowed the add-on on that site (for example because access was turned off in `about:addons` › Social Scrubber 98 › Permissions). Click it and accept Firefox's prompt.
+
+### Uninstall
+
+`about:addons` › Social Scrubber 98 › **Remove**. Firefox deletes the add-on's local data (scanned lists, logs, settings). Backups you exported are ordinary files and stay where you saved them. To clear data without uninstalling, use Settings › Privacy in the Control Panel.
+
+## Try a build temporarily (testing)
+
+For testing a build that is not signed yet, for example one you built yourself:
 
 ```sh
 pnpm install
-pnpm build
+pnpm package          # → apps/firefox-extension/dist/ and artifacts/…-firefox-unsigned.zip
 ```
 
 1. Open `about:debugging#/runtime/this-firefox`.
-2. **Load Temporary Add-on…** → select `apps/firefox-extension/dist/manifest.json`. Selecting the unsigned ZIP also works.
-3. The toolbar shows the Social Scrubber 98 icon. Pin it via the Extensions (puzzle) menu if needed.
-4. After rebuilding, click **Reload** on the add-on's card in `about:debugging`.
+2. **Load Temporary Add-on…** and choose `apps/firefox-extension/dist/manifest.json` (or the unsigned ZIP).
+3. After rebuilding, click **Reload** on the add-on's card.
 
-Notes:
+A temporary add-on is removed when Firefox restarts, and its data goes with it. Firefox Developer Edition and Nightly can also install the unsigned ZIP permanently when `xpinstall.signatures.required` is `false` in `about:config`.
 
-- Firefox 127 and newer show the MV3 host permissions at install. If access to `reddit.com` or `myactivity.google.com` was not granted, the platform tab shows **Grant Access…**.
-- Temporary add-ons keep their IndexedDB data only while their internal UUID stays the same. Reloading keeps it. Removing and re-adding may not.
-- Firefox Developer Edition and Nightly can install unsigned XPIs permanently if `xpinstall.signatures.required` is set to `false` in `about:config`. This is for development only.
+## Publish a release (maintainer)
 
-## 2. Signed, persistent installation
+Release and Beta Firefox only install add-ons signed by Mozilla. There are two ways to get a signature, and both use the same add-on ID (`social-scrubber-98@resentfuldragon.github.io`, which must never change).
 
-1. Choose a permanent add-on ID: replace `social-scrubber-98@example.invalid` in `apps/firefox-extension/manifest.json` with an ID you control, for example `social-scrubber-98@yourdomain.com`. The ID must never change after the first submission.
-2. `pnpm package` produces:
-   - `artifacts/social-scrubber-98-<version>-firefox-unsigned.zip`: the add-on to submit.
-   - `artifacts/social-scrubber-98-<version>-source.zip`: source code for reviewers (required because the code is bundled).
-3. Submit at <https://addons.mozilla.org/developers/>:
-   - **Unlisted** (self-distribution): Mozilla signs it automatically after validation. You download the signed `.xpi` and host it yourself.
-   - **Listed** (public on AMO): automated plus human review. Include the source ZIP and the build instructions (`pnpm install && pnpm build`, Node 22.18+, pnpm 10).
-   - The command-line alternative is `npx web-ext sign --channel=unlisted --source-dir apps/firefox-extension/dist` with AMO API credentials.
-4. The data-collection declaration (`data_collection_permissions: none`) is already in the manifest, as required for new extensions since November 2025.
+### A. Signed `.xpi` on GitHub Releases (self-distribution)
 
-Before a public release, work through the release blockers in [COMPLIANCE.md](COMPLIANCE.md). The platform integrations have not yet been verified on live accounts or reviewed against platform terms.
+One-time setup:
 
-## Supported environment
+1. Sign in at <https://addons.mozilla.org/developers/> and create API credentials at <https://addons.mozilla.org/developers/addon/api/key/>.
+2. In the GitHub repository: **Settings › Secrets and variables › Actions › New repository secret**. Add `AMO_JWT_ISSUER` (the "JWT issuer", like `user:12345:67`) and `AMO_JWT_SECRET` (the "JWT secret").
 
-- Firefox desktop 140 or newer (Windows, macOS, Linux).
-- Firefox for Android is **not supported**: the YouTube integration needs a separate visible window, and the Control Panel is designed for desktop screens.
+For each release:
+
+1. Set the new version in `apps/firefox-extension/manifest.json` and `package.json` (e.g. `0.1.1`), commit and push.
+2. Tag it: `git tag v0.1.1 && git push origin v0.1.1`.
+3. The **Release** workflow tests and builds the add-on, has Mozilla sign it on the "unlisted" channel, and publishes a GitHub Release with the signed `.xpi`, the unsigned ZIP and the source ZIP.
+
+Without the secrets, the workflow still publishes a release, with the unsigned ZIP only (for temporary installs).
+
+To sign from your own computer instead: `pnpm package`, then `WEB_EXT_API_KEY=… WEB_EXT_API_SECRET=… pnpm sign`. The signed file lands in `artifacts/signed/`.
+
+### B. Public listing on addons.mozilla.org
+
+Submit `artifacts/social-scrubber-98-<version>-firefox-unsigned.zip` and the source ZIP through the Developer Hub ("Submit a New Add-on" › "On this site"). [AMO-LISTING.md](AMO-LISTING.md) has the listing text, privacy policy, permission explanations and reviewer notes to paste. Listed versions go through Mozilla's review and then update automatically for users.
+
+A version number can be used only once on AMO across both channels, so bump the version for every upload.
+
+## Builds at a glance
+
+| | Unsigned build | Signed build |
+| --- | --- | --- |
+| Made by | `pnpm package` | Mozilla (via `pnpm sign`, the Release workflow, or an AMO listing) |
+| File | `artifacts/…-firefox-unsigned.zip` | `.xpi` |
+| Release Firefox | Temporary only (`about:debugging`) | Permanent |
+| Updates | Manual | Manual (GitHub Releases) or automatic (AMO listing) |

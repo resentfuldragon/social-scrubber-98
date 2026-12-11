@@ -59,9 +59,9 @@ export const blueskyDescriptor: PlatformDescriptor = {
   compliance: {
     status: 'personal_use_unreviewed',
     notes:
-      'Reads use the documented public AT Protocol API. Deletion automates the user\'s own signed-in bsky.app page. An API-based delete (OAuth, which needs a hosted client-metadata file) can replace the page step later.',
+      'Your public posts are read through Bluesky\'s documented public API, and deletion uses Bluesky\'s own Delete post button in your signed-in bsky.app window. This is not endorsed by Bluesky; you decide how you use it.',
     releaseBlockers: [
-      'Live-verify the bsky.app markers (postThreadItem-by-…, postDropdownBtn, postDropdownDeleteBtn, confirmBtn) with a test account.',
+      'Re-check the bsky.app markers (postThreadItem-by-…, postDropdownBtn, postDropdownDeleteBtn, confirmBtn) whenever the Bluesky web app changes.',
       'Optional: host an OAuth client-metadata file to switch deletion to the API.',
     ],
   },

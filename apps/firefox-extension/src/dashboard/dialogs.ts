@@ -60,7 +60,7 @@ export async function confirmOperation(p: JobPreview, d: PlatformDescriptor, set
   const what = p.byType.posts && p.byType.comments ? 'posts and comments' : p.byType.posts ? 'posts' : 'comments';
   const backupLine: Child =
     p.backup.covered >= p.eligible && p.eligible > 0
-      ? h('span', { class: 'success-text', text: `All selected comments are covered by a backup (latest ${formatDate(p.backup.latest?.createdAt, settings.general.dateFormat)}).` })
+      ? h('span', { class: 'success-text', text: `All selected ${what} are covered by a backup (latest ${formatDate(p.backup.latest?.createdAt, settings.general.dateFormat)}).` })
       : h(
           'span',
           {},
@@ -286,7 +286,7 @@ export class ProgressWindow {
     const ok = await messageBox({
       title: 'Stop Operation',
       kind: 'question',
-      message: h('div', {}, h('p', { text: 'Stop this operation? Comments already processed stay processed; the rest are canceled.' }), h('p', { class: 'muted', text: 'Deletions already sent are verified before the job closes.' })),
+      message: h('div', {}, h('p', { text: 'Stop this operation? Items already processed stay processed; the rest are canceled.' }), h('p', { class: 'muted', text: 'Deletions already sent are verified before the job closes.' })),
       buttons: [
         { label: 'Stop', value: 'stop', default: true },
         { label: 'Keep Running', value: 'keep' },
@@ -321,7 +321,7 @@ export async function resumeWithConfirmation(store: Store, job: JobRecord): Prom
           ['Platform:', store.platform(job.platform)?.descriptor.name ?? job.platform],
           ['Account:', `${job.account.displayName} (must still be signed in)`],
           ['Operation:', verb],
-          ['Remaining:', plural(remaining, 'comment')],
+          ['Remaining:', plural(remaining, 'item')],
         ]),
         h('p', { text: 'Resume destructive processing now?' }),
       ),
@@ -385,11 +385,11 @@ export function aboutDialog(o: Overview): void {
         { class: 'message-text' },
         h('p', {}, h('b', { text: 'Social Scrubber 98' }), ` Version ${o.appVersion}`),
         h('p', { text: 'Digital footprint maintenance utility. Runs entirely in your browser: no accounts, no servers, no telemetry.' }),
-        h('p', { text: `Edition: ${o.entitlements.edition === 'development' ? 'Development build (all features unlocked)' : o.entitlements.edition}` }),
+        h('p', { text: 'Free and open source (MIT licence). All features are included.' }),
         h('div', { class: 'separator-h' }),
         h('p', {}, h('b', { text: 'Platform capabilities' })),
         h('div', { class: 'panel-sunken', style: { padding: '4px' } }, table),
-        h('p', { class: 'muted', style: { marginTop: '8px' }, text: 'YouTube and Reddit are trademarks of their respective owners. Social Scrubber 98 is not affiliated with or endorsed by them.' }),
+        h('p', { class: 'muted', style: { marginTop: '8px' }, text: 'YouTube, Reddit, X and Bluesky are trademarks of their respective owners. Social Scrubber 98 is not affiliated with or endorsed by them.' }),
       ),
     ),
     buttons: [{ label: 'OK', value: 'ok', default: true }],
@@ -407,7 +407,7 @@ export function limitationsDialog(o: Overview): void {
       h('p', {}, h('b', { text: 'How it works: ' }), p.descriptor.integration.summary),
       h('p', {}, h('b', { text: 'Verification: ' }), p.descriptor.integration.verification),
       h('ul', { style: { margin: '4px 0', paddingLeft: '18px' } }, ...p.descriptor.limitations.map((l) => h('li', { text: l }))),
-      h('p', { class: 'muted' }, h('b', { text: 'Compliance status: ' }), p.descriptor.compliance.notes),
+      h('p', { class: 'muted' }, h('b', { text: 'Platform rules: ' }), p.descriptor.compliance.notes),
     ),
   );
   void openDialog({ title: 'Known Limitations', iconId: 'info', body: h('div', { class: 'native-scroll', style: { maxHeight: '60vh', overflow: 'auto', paddingRight: '4px' } }, ...sections), buttons: [{ label: 'OK', value: 'ok', default: true }], cancelValue: 'ok', wide: true }).result;
@@ -425,12 +425,13 @@ export function privacyDialog(): void {
         'ul',
         { style: { margin: '0 0 8px', paddingLeft: '18px' } },
         h('li', { text: 'No account, no server, no telemetry, no analytics, no ads.' }),
-        h('li', { text: 'Your comments, logs and backups are stored locally in this browser profile only.' }),
+        h('li', { text: 'Your scanned posts and comments, logs and backups are stored locally in this browser profile only.' }),
         h('li', { text: 'Your cookies, passwords and session tokens are never read, stored or sent anywhere by the extension.' }),
         h('li', { text: 'Backups are files you save yourself; they are never uploaded.' }),
+        h('li', { text: 'For Bluesky, your public posts are listed and deletions are checked through Bluesky\'s public API (public.api.bsky.app, plc.directory and your account\'s server). These requests are read-only and carry no cookies or passwords.' }),
         h('li', { text: 'You can delete all stored data at any time in Settings > Privacy.' }),
       ),
-      h('p', { class: 'muted', text: 'Deleting or overwriting comments does not necessarily remove them from third-party archives, backups, screenshots or moderation records.' }),
+      h('p', { class: 'muted', text: 'Deleting or overwriting posts and comments does not necessarily remove them from third-party archives, backups, screenshots or moderation records.' }),
     ),
   );
 }
@@ -448,15 +449,15 @@ export function helpDialog(): void {
       h(
         'ol',
         { style: { paddingLeft: '18px', margin: '0 0 8px' } },
-        step('Sign in', 'to YouTube/Google or Reddit in this browser as usual.'),
+        step('Sign in', 'to YouTube (Google), Reddit, X or Bluesky in this browser as usual.'),
         step('Grant Access', 'on the platform tab if Firefox asks for site permission.'),
-        step('Scan Comments', 'to build a local list of your comments. The worker tab/window it opens must stay open (and, for YouTube, visible).'),
-        step('Filter and select', 'the comments you want to process. Excluded comments and subreddits are never touched.'),
+        step('Choose a Target and Scan', '(posts, comments or both, where the platform has both) to build a local list. The tab or window it opens must stay open, and for YouTube, X and Bluesky it must stay visible.'),
+        step('Filter and select', 'the items you want to process. Excluded items and subreddits are never touched.'),
         step('Export Backup', 'to keep a copy (JSON, CSV or an offline HTML archive).'),
         step('Start Operation', ', review the confirmation, and watch progress. You can Pause, Resume or Stop at any time.'),
       ),
       h('p', {}, h('b', { text: 'Safety' })),
-      h('p', { text: 'Before every comment the signed-in account is re-checked. If it changes, processing pauses. After a browser restart, interrupted jobs wait for you to confirm before continuing. Every overwrite and deletion is verified independently.' }),
+      h('p', { text: 'Before every item the signed-in account is re-checked. If it changes, processing pauses. After a browser restart, interrupted jobs wait for you to confirm before continuing. Every overwrite and deletion is verified independently.' }),
       h('p', {}, h('b', { text: 'Keyboard' })),
       h('p', { text: 'Alt+letter opens menus, F10 focuses the menu bar, arrow keys move in lists, Space toggles the focused row, Enter opens its properties, F5 refreshes.' }),
     ),
@@ -476,9 +477,9 @@ export function welcomeDialog(): Promise<unknown> {
         'div',
         { class: 'message-text' },
         h('p', {}, h('b', { text: 'Thanks for installing Social Scrubber 98.' })),
-        h('p', { text: 'This utility helps you back up, overwrite (Reddit) or delete (YouTube and Reddit) your own comments. It works locally with the accounts you are already signed in to in this browser.' }),
-        h('p', { text: 'Always export a backup before deleting. Deletions cannot be undone, and copies of your comments may still exist in third-party archives.' }),
-        h('p', { class: 'muted', text: 'Choose the YouTube or Reddit tab to begin.' }),
+        h('p', { text: 'This utility helps you back up and delete your own YouTube comments, Reddit posts and comments (with an optional overwrite first), X posts and replies, and Bluesky posts and replies. It works locally with the accounts you are already signed in to in this browser.' }),
+        h('p', { text: 'Always export a backup before deleting, and try a few items first. Deletions cannot be undone, and copies may still exist in third-party archives.' }),
+        h('p', { class: 'muted', text: 'Choose a platform tab to begin.' }),
       ),
     ),
     buttons: [{ label: 'OK', value: 'ok', default: true }],

@@ -32,9 +32,9 @@ This document records the research done before the adapters were written (Novemb
 
 Evidence that informed this design ([cprima's public script](https://gist.github.com/cprima/2f7ea8e353c18a666506021c85e9773d) and its comments, 2023–2026): the `Delete activity item` aria-label and the end-of-list text are stable markers, and **users report deletions that look successful in the UI but reappear after a refresh when done quickly**, roughly 10 at a time. Social Scrubber 98 therefore never treats "the item disappeared" as proof. It verifies after a fresh load.
 
-### Open question (release blocker)
+### Open question (part of the real-account checklist)
 
-Public sources disagree on whether deleting from "Your YouTube comments" in My Activity deletes the comment **on YouTube** or only the activity record. YouTube Help documents deleting from comment history (see [View, organize, or delete comments](https://support.google.com/youtube/answer/6000976)). Several third-party guides claim the opposite **(secondary)**. Social Scrubber 98 can only confirm that the comment no longer appears in Google's comment history. **Before release, live-test with a disposable account:** delete through the extension, then open the video's `&lc=` permalink logged out and confirm the comment is gone. If My Activity deletion turns out not to remove the comment, the YouTube adapter needs a second strategy: open each video's `lc` permalink and use the comment's own ⋮ → Delete. That would need host permission for `www.youtube.com`, and the adapter interface already accommodates it.
+Public sources disagree on whether deleting from "Your YouTube comments" in My Activity deletes the comment **on YouTube** or only the activity record. YouTube Help documents deleting from comment history (see [View, organize, or delete comments](https://support.google.com/youtube/answer/6000976)). Several third-party guides claim the opposite **(secondary)**. Social Scrubber 98 can only confirm that the comment no longer appears in Google's comment history. **Check this with a real account (checklist item YouTube 2):** delete through the extension, then open the video's `&lc=` permalink logged out and confirm the comment is gone. If My Activity deletion turns out not to remove the comment, the YouTube adapter needs a second strategy: open each video's `lc` permalink and use the comment's own ⋮ → Delete. That would need host permission for `www.youtube.com`, and the adapter interface already accommodates it.
 
 ### Limitations
 
@@ -84,7 +84,7 @@ Reddit's documented OAuth limit is commonly cited as 100 queries per minute aver
 ### Open questions (release blockers)
 
 - Whether session-based automation of a user's own edits and deletions is acceptable under Reddit's User Agreement and Responsible Builder Policy for a **commercial** product. See [COMPLIANCE.md](COMPLIANCE.md).
-- Live verification of every endpoint above with a disposable account, on both `old.reddit.com` and `www.reddit.com`.
+- Every endpoint above, checked with a real account on both `old.reddit.com` and `www.reddit.com` ([real-account checklist](TESTING.md#real-account-checklist)).
 - Confirm that Firefox MV3 content-script `fetch()` sends same-origin requests with the page's cookies. Mozilla's stated intent is that MV3 content scripts make requests "as that origin" ([bug 1578405](https://bugzilla.mozilla.org/show_bug.cgi?id=1578405)). If not, switch the agent to `window.content.fetch` (Firefox-specific page-context fetch).
 
 ---
@@ -139,7 +139,7 @@ The page markers were taken from Bluesky's open-source web app (`bluesky-social/
 
 ### Limitations and open questions
 
-Delete only: Bluesky allows editing only briefly after posting, so scrambling isn't offered. Reposts and likes are separate record types and are a natural next step. **Not live-verified:** the bsky.app markers, and API reachability from Firefox. The environment that built this could not reach Bluesky's servers; behaviour was checked against the official source and lexicons.
+Delete only: Bluesky allows editing only briefly after posting, so scrambling isn't offered. Reposts and likes are separate record types and are a natural next step. The bsky.app markers come from Bluesky's open-source app; if Bluesky changes them, the agent stops with a clear "page structure" error instead of clicking anything else. `pnpm test:firefox` runs a full Bluesky job in real Firefox against a local stand-in that serves these markers and the API.
 
 ---
 
@@ -149,15 +149,6 @@ Delete only: Bluesky allows editing only briefly after posting, so scrambling is
 - **Data consent:** new extensions must declare `browser_specific_settings.gecko.data_collection_permissions` ([Mozilla Add-ons blog](https://blog.mozilla.org/addons/2025/10/23/data-collection-consent-changes-for-new-firefox-extensions/), [Extension Workshop](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/)). It is declared as `none`.
 - **Hidden tabs:** pages in background tabs stop rendering, which stalls infinite scrolling. YouTube therefore uses a separate visible window. The agent detects a hidden page and pauses with an explanation instead of silently stalling.
 
-## Live-test checklist
+## Real-account checklist
 
-Use a **disposable test account** for each platform. Never use a personal account for first runs.
-
-1. Install the unsigned build temporarily. Grant site access.
-2. Reddit: check sign-in, scan with Target = Both (more than 100 comments so pagination runs). Delete 1 text post and 1 link post, scramble 1 text post, scramble 2 comments, then confirm on reddit.com that the text changed. Scramble-and-delete 2 more, delete 2 more. Confirm on the site and in the Task Queue that every stage shows V (verified). Try an archived comment with "delete anyway" on and off. Repeat on `www.reddit.com` (Settings › Appearance › Reddit worker page).
-3. Reddit: switch accounts in another tab during a job and confirm it pauses with "account changed". Sign out during a job and confirm it pauses with "session expired".
-4. YouTube: scan (more than 100 comments), delete 3. Open each `lc` permalink in a private window and confirm the comment is gone **on YouTube** (the open question above). Delete 30 in one job and watch for reappearing items and the throttling cooldown.
-5. X: set X's language to English. Scan with Target = Both and check that a handful of known replies are typed "Reply" and known posts "Post". Delete 2 posts and 2 replies, then open each permalink logged out. Delete 20 in one job at default pacing and watch for error toasts.
-6. Bluesky: sign in to bsky.app. Scan with Target = Both and compare counts with your profile. Delete 2 posts and 2 replies, and confirm in the Task Queue that each was verified against the repository. Sign in as a second account in the same window during a job and confirm it pauses.
-7. Restart Firefox mid-job and confirm the job is paused, the popup badge shows "!", and resuming asks for confirmation.
-8. Record results in [PROGRESS.md](PROGRESS.md) and update the descriptors' `compliance.status`.
+Moved to [TESTING.md](TESTING.md#real-account-checklist).

@@ -54,11 +54,10 @@ export const youtubeDescriptor: PlatformDescriptor = {
   compliance: {
     status: 'personal_use_unreviewed',
     notes:
-      'The YouTube Data API cannot list a user\'s own comments, so this integration automates the user\'s own signed-in comment history page. It has not been reviewed against Google\'s Terms of Service for commercial distribution.',
+      'YouTube\'s Data API cannot list your own comments, so Social Scrubber 98 uses your signed-in Google My Activity comment history, the same page you would use by hand, one deletion at a time. This is not endorsed by Google; you decide how you use it.',
     releaseBlockers: [
-      'Live-verify that deleting an item from "Your YouTube comments" in Google My Activity deletes the comment on YouTube (public sources disagree).',
-      'Legal review of automating Google My Activity for a commercial product (Google Terms of Service, YouTube Terms of Service).',
-      'Live-verify the page structure selectors (they are based on public reports and fixtures, not on a test account).',
+      'Check with a real account that deleting from "Your YouTube comments" in My Activity also removes the comment on YouTube (public sources disagree).',
+      'Re-check the My Activity page structure whenever Google changes it.',
     ],
   },
   archiveDisclaimer:

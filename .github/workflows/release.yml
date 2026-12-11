@@ -1,0 +1,62 @@
+name: Release
+
+# Push a tag like v0.1.1 (matching the manifest version) to publish a release.
+# With the AMO_JWT_ISSUER and AMO_JWT_SECRET secrets set, Mozilla signs the add-on
+# (unlisted channel) and the signed .xpi is attached. See docs/INSTALL.md.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HAS_AMO_KEYS: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check the tag matches the manifest version
+        run: |
+          v=$(node -p "require('./apps/firefox-extension/manifest.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "::error::Tag $GITHUB_REF_NAME does not match manifest version $v"; exit 1; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm package
+      - run: pnpm lint:addon
+
+      - name: Sign with Mozilla (unlisted)
+        if: env.HAS_AMO_KEYS == 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          pnpm sign
+          signed=$(ls artifacts/signed/*.xpi | head -n 1)
+          mv "$signed" "artifacts/social-scrubber-98-$VERSION.xpi"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=("artifacts/social-scrubber-98-$VERSION-firefox-unsigned.zip" "artifacts/social-scrubber-98-$VERSION-source.zip")
+          if [ -f "artifacts/social-scrubber-98-$VERSION.xpi" ]; then
+            files=("artifacts/social-scrubber-98-$VERSION.xpi" "${files[@]}")
+            install="**Install:** download \`social-scrubber-98-$VERSION.xpi\` below and open it in Firefox 140 or newer (desktop), then click **Add**."
+          else
+            install="This release has no Mozilla-signed file. Load the unsigned ZIP temporarily from \`about:debugging\` (see docs/INSTALL.md)."
+          fi
+          printf '%s\n\nFiles: the signed add-on (if present), the unsigned add-on for temporary installs, and the source code used to build it.\n' "$install" > notes.md
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "Social Scrubber 98 $VERSION" --notes-file notes.md --generate-notes

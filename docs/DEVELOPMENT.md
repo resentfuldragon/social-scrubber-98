@@ -12,10 +12,13 @@ pnpm install
 
 ```sh
 pnpm typecheck     # tsc across every package and the app
-pnpm test          # Vitest: unit + integration (≈90 tests, < 1 min)
+pnpm test          # Vitest: unit + integration (119 tests, < 1 min)
 pnpm build         # extension → apps/firefox-extension/dist
-pnpm check         # all three
+pnpm check         # typecheck, test, build and lint:addon
 pnpm package       # + artifacts/*.zip (unsigned add-on + source)
+pnpm lint:addon    # Mozilla's linter (web-ext lint) on the build
+pnpm test:firefox  # real Firefox: install, every page, a full Bluesky job (needs Firefox + geckodriver)
+pnpm sign          # Mozilla signing (needs WEB_EXT_API_KEY / WEB_EXT_API_SECRET)
 pnpm dev:harness   # http://127.0.0.1:5198/dashboard.html (fixture data)
 pnpm test:ui       # Chromium end-to-end run of the Control Panel against the harness
 pnpm screenshots   # same at 2x, images in apps/firefox-extension/dev/screenshots/
@@ -63,6 +66,7 @@ See [TESTING.md](TESTING.md) for the full matrix. Quick summary:
 | YouTube | `packages/platform-youtube/tests` | Agent and adapter against a simulated My Activity page (jsdom): dates, parsing, infinite scroll, confirm dialog, reload verification, dropped deletions, account mismatch, changed structure, hidden window, end-to-end job |
 | Firefox glue | `apps/firefox-extension/tests` | Manifest policy, background + FirefoxPageSession + agent router with a simulated `browser` API |
 | Security | `tests/security-source.test.ts` | No HTML injection APIs, no eval, no remote scripts, no invisible/bidi characters |
+| Real Firefox | `apps/firefox-extension/dev/firefox-smoke.ts` | Installs the packaged add-on in Firefox (geckodriver): welcome tab, Control Panel, popup, options page, then a full Bluesky job (sign-in, scan, delete, verify) against `dev/fake-bluesky-server.ts`; fails on any extension console error |
 | UI end-to-end | `apps/firefox-extension/dev/ui-e2e.ts` | Real Control Panel in Chromium: scan → targets → filter → select → confirm → run → pause/resume → queue → log → backups → settings → YouTube → X (delete posts only) → Bluesky (delete replies only) → theme → archive → popup |
 
-**Never run destructive operations against a real account in automated tests.** Live testing must be done by hand with a disposable test account. See the plan in [TESTING.md](TESTING.md).
+**Never run destructive operations against a real account in automated tests.** Real-account testing is done by hand with the [real-account checklist](TESTING.md#real-account-checklist).

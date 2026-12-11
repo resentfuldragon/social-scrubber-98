@@ -78,7 +78,7 @@ Then add a content script `src/content-scripts/example-agent.ts` (copy the Reddi
 
 - Write a simulated site (HTTP fake or jsdom page) and test the agent and adapter together through `InProcessPageSession`, including an end-to-end job through `ScrubberService`.
 - Cover: signed out, account change, pagination end, rate limit, not found, unexpected structure, verification failure.
-- Live-test with a disposable account before marking the descriptor's compliance status as anything other than unreviewed.
+- Test by hand with a real account, starting with a few items, and add the platform to the real-account checklist in [TESTING.md](TESTING.md#real-account-checklist).
 
 ## Future content types
 

@@ -118,7 +118,10 @@ export class FakeBskyApp {
   dropDeletes = false;
   clicks: string[] = [];
 
-  constructor(readonly net: FakeAtproto) {
+  readonly net: FakeAtproto;
+
+  constructor(net: FakeAtproto) {
+    this.net = net;
     this.dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', { url: this.url });
   }
 

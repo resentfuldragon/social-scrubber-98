@@ -6,3 +6,4 @@ artifacts/
 coverage/
 .vite/
 apps/firefox-extension/dev/screenshots/
+web-ext-artifacts/

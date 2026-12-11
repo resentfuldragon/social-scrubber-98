@@ -55,10 +55,9 @@ export const redditDescriptor: PlatformDescriptor = {
   compliance: {
     status: 'approval_required',
     notes:
-      'Reddit closed self-service Data API access in November 2025 (Responsible Builder Policy). This integration does not use an API key; it acts within the user\'s own logged-in session. Whether that is permitted for a commercially distributed product has not been reviewed with Reddit.',
+      'Reddit closed self-service API keys in November 2025, so Social Scrubber 98 works inside your own signed-in Reddit session, only on your own posts and comments, at a self-limited pace. This is not endorsed by Reddit; you decide how you use it.',
     releaseBlockers: [
-      'Obtain written confirmation from Reddit (or legal review) that session-based automation of a user\'s own edit/delete actions is permitted for a commercial product, or migrate to an approved OAuth integration.',
-      'Confirm current rate limits for cookie-authenticated web sessions (the engine currently self-limits to at most one request per second and honours X-Ratelimit headers).',
+      'Confirm current rate limits for signed-in web sessions (the engine self-limits to at most one request per second and honours X-Ratelimit headers).',
     ],
   },
   archiveDisclaimer:

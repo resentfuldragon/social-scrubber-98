@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version from package.json "packageManager"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm package
+      - run: pnpm lint:addon
+
+      # The packaged add-on in real Firefox (preinstalled on the runner, with geckodriver),
+      # including a Bluesky job against a stand-in served on port 443 of the runner.
+      - name: Real Firefox test
+        run: |
+          sudo sysctl -w net.ipv4.ip_unprivileged_port_start=443
+          firefox --version
+          GECKODRIVER="$GECKOWEBDRIVER/geckodriver" pnpm test:firefox
+      - name: Keep Firefox screenshots and console log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: firefox-test
+          path: apps/firefox-extension/dev/screenshots/firefox-*
+          if-no-files-found: ignore

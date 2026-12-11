@@ -57,7 +57,7 @@ export function settingsSheet(api: ScrubberApi, initial: AppSettings, platforms:
       fieldset(
         'Confirmation',
         h('p', { class: 'muted', style: { margin: '0 0 6px' }, text: 'Destructive operations always require confirmation. For large operations you can also require typing a confirmation word.' }),
-        fieldRow('Type DELETE when at least', num(() => draft.general.typedConfirmationThreshold, (n) => (draft.general.typedConfirmationThreshold = n), { min: 1, max: 100000, label: 'Typed confirmation threshold' }), { hint: 'comments are affected' }),
+        fieldRow('Type DELETE when at least', num(() => draft.general.typedConfirmationThreshold, (n) => (draft.general.typedConfirmationThreshold = n), { min: 1, max: 100000, label: 'Typed confirmation threshold' }), { hint: 'items are affected' }),
         chk('Ask before clearing local data', () => draft.general.confirmDataRemoval, (v) => (draft.general.confirmDataRemoval = v)),
       ),
       fieldset(

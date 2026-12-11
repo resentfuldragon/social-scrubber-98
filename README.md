@@ -6,46 +6,49 @@ A privacy-focused, local-first **digital footprint maintenance utility** that lo
 - **Reddit:** target your **comments**, your **posts**, or both. Then **Delete**, **Scramble** (overwrite with locally generated Lorem Ipsum or your own text; text posts only for posts), or **Scramble and Delete**. Each overwrite and each deletion is verified independently.
 - **X (Twitter):** target your **posts**, your **comments (replies)**, or both, and **delete** them. Each deletion is verified by reloading the post's page. There is no scrambling on X.
 - **Bluesky:** target your **posts**, your **comments (replies)**, or both, and **delete** them. Your complete history is read through the official AT Protocol API, and every deletion is confirmed against your repository.
-- **Backups:** export your original comments to JSON, CSV or a searchable offline HTML archive before changing anything.
-- **Safety:** an explicit confirmation step, the signed-in account re-checked before every comment, pause/resume/stop, persistent queues that ask before resuming after a restart, and a full activity log.
+- **Backups:** export your original posts and comments to JSON, CSV or a searchable offline HTML archive before changing anything.
+- **Safety:** an explicit confirmation step, the signed-in account re-checked before every item, pause/resume/stop, persistent queues that ask before resuming after a restart, and a full activity log.
 - **Privacy:** no account, no server, no telemetry. Your cookies and tokens are never read or stored.
 
-![Control Panel (development harness, fixture data)](docs/screenshots/01-reddit-scanned.png)
+![Control Panel](docs/screenshots/01-reddit-scanned.png)
 
-> **Status: v0.1 development build, unsigned.** The shared engine, filters, backups and UI are covered by automated tests. The YouTube, Reddit, X and Bluesky integrations are tested against *simulated* versions of those sites only and **have not been run against live accounts**. See [docs/PROGRESS.md](docs/PROGRESS.md) for what is verified and what is not, and [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for release blockers.
-
-> Deleting or overwriting comments does **not** guarantee removal from third-party archives, backups, search caches, screenshots, quoted replies or moderation records.
+> Deleting or overwriting posts and comments does **not** guarantee removal from third-party archives, backups, search caches, screenshots, quoted replies or moderation records. Export a backup first and start with a few items.
 
 ---
 
-## Quick start (development install in Firefox)
+## Install
 
-Requirements: Node.js 22.18 or newer, pnpm 10, Firefox 140 or newer (desktop).
+Requires **Firefox 140 or newer on desktop** (Windows, macOS, Linux).
+
+1. Download `social-scrubber-98-<version>.xpi` from the [latest release](https://github.com/resentfuldragon/social-scrubber-98/releases/latest).
+2. Open it in Firefox and click **Add**.
+3. Click the toolbar icon (a monitor with an eraser) and choose **Open Control Panel**.
+
+The release file is signed by Mozilla. [docs/INSTALL.md](docs/INSTALL.md) covers first-run steps, uninstalling, trying an unsigned build temporarily, and publishing new releases.
+
+### Build from source
+
+Requirements: Node.js 22.18 or newer and pnpm 10 (`corepack enable`).
 
 ```sh
 pnpm install
-pnpm build            # → apps/firefox-extension/dist/
+pnpm package          # → apps/firefox-extension/dist/ and artifacts/*.zip
 ```
 
-1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Click **Load Temporary Add-on…** and choose `apps/firefox-extension/dist/manifest.json`.
-3. Click the toolbar icon (a monitor with an eraser) and choose **Open Control Panel**.
-4. On the **YouTube**, **Reddit**, **X (Twitter)** or **Bluesky** tab, click **Grant Access…** if asked, choose a **Target** (posts, comments or both, on Reddit, X and Bluesky), then **Scan**.
-
-A temporary add-on is removed when Firefox restarts. For a persistent, signed installation see [docs/INSTALL.md](docs/INSTALL.md).
+Then load `apps/firefox-extension/dist/manifest.json` from `about:debugging#/runtime/this-firefox` › **Load Temporary Add-on…**.
 
 ## Using it
 
 1. Sign in to YouTube (Google), Reddit, X and/or Bluesky in Firefox as you normally would.
 2. Choose the **Target** (Reddit, X and Bluesky: comments, posts, or both), then **Scan**. Social Scrubber 98 opens the platform in a worker tab (Reddit) or a separate window (YouTube, X and Bluesky need a visible page), then builds a local list.
-3. **Filter and select.** Use keywords, date ranges, status, subreddit, score, length, video or type. Right-click a comment to exclude it, or its subreddit, permanently.
+3. **Filter and select.** Use keywords, date ranges, status, subreddit, score, length, video or type. Right-click an item to exclude it, or its subreddit, permanently.
 4. **Export Backup…** to keep your own copy: an HTML archive, JSON or CSV.
 5. Choose an operation and click **Start Operation…**. Review the confirmation (account, count, backup status, irreversibility), tick the acknowledgement, and start.
 6. Watch the progress window. Pause, Resume or Stop at any time. Failures, rate-limit waits and anything needing your attention show up in the **Task Queue** and **Activity Log**.
 
 ## Screenshots
 
-All screenshots come from the development harness with synthetic fixture data.
+The screenshots show sample data, not a real account.
 
 | | |
 | --- | --- |
@@ -82,28 +85,32 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together.
 | --- | --- |
 | `pnpm build` | Build the extension into `apps/firefox-extension/dist/` |
 | `pnpm package` | Build, then write `artifacts/…-firefox-unsigned.zip` and `artifacts/…-source.zip` |
+| `pnpm lint:addon` | Mozilla's add-on linter (via web-ext) on the build |
+| `pnpm sign` | Have Mozilla sign the build (needs AMO API credentials; see [docs/INSTALL.md](docs/INSTALL.md)) |
 | `pnpm test` | Unit and integration tests (Vitest) |
 | `pnpm typecheck` | TypeScript across all packages |
+| `pnpm test:firefox` | Installs the packaged add-on in real Firefox, checks every page, and runs a full Bluesky job against a local stand-in service |
 | `pnpm test:ui` | End-to-end UI run in Chromium against the development harness (fixture data) |
 | `pnpm screenshots` | Same as above at 2x resolution |
 | `pnpm dev:harness` | Serve the Control Panel with fixture data at http://127.0.0.1:5198/dashboard.html |
 | `pnpm icons` | Regenerate PNG icons from the pixel-art source |
-| `pnpm check` | Typecheck, test and build |
+| `pnpm check` | Typecheck, test, build and lint |
 
-More in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+More in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Continuous integration runs the type check, the tests, the build, Mozilla's linter and the real-Firefox test on every push; pushing a `v*` tag publishes a signed release.
 
 ## Documentation
 
 - [PRIVACY.md](PRIVACY.md): what is stored, where, and what is never collected
 - [ARCHITECTURE.md](ARCHITECTURE.md): layers, engine, adapters, storage, security model
-- [docs/INSTALL.md](docs/INSTALL.md): temporary vs signed installation, unsigned vs signed builds
+- [docs/INSTALL.md](docs/INSTALL.md): installing, first run, temporary builds, publishing releases
+- [docs/AMO-LISTING.md](docs/AMO-LISTING.md): addons.mozilla.org listing text, privacy policy and reviewer notes
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): setup, scripts, harness, testing
-- [docs/TESTING.md](docs/TESTING.md): test matrix and manual live-test plan
+- [docs/TESTING.md](docs/TESTING.md): test matrix, the real-Firefox test, and the real-account checklist
 - [docs/PLATFORM-INTEGRATION.md](docs/PLATFORM-INTEGRATION.md): research, chosen integration methods, verification
-- [docs/COMPLIANCE.md](docs/COMPLIANCE.md): platform terms, marketplace policy, licences, release blockers
-- [docs/ADDING-A-PLATFORM.md](docs/ADDING-A-PLATFORM.md): how to add Facebook, Bluesky, …
+- [docs/COMPLIANCE.md](docs/COMPLIANCE.md): platform terms, marketplace policy, licences, open items
+- [docs/ADDING-A-PLATFORM.md](docs/ADDING-A-PLATFORM.md): how to add another platform (Facebook, Threads, Mastodon, …)
 - [docs/DESKTOP-MIGRATION.md](docs/DESKTOP-MIGRATION.md): Chromium, Electron desktop and hybrid Native Messaging plan
-- [docs/PROGRESS.md](docs/PROGRESS.md): development progress, acceptance criteria, decisions
+- [docs/PROGRESS.md](docs/PROGRESS.md): status, acceptance criteria, design decisions
 - [docs/ROADMAP.md](docs/ROADMAP.md): long-term product roadmap
 
 ## Licence

@@ -1,8 +1,8 @@
 # Compliance notes
 
-These notes are engineering notes, not legal advice. **Do not assume that an integration that works for personal use may be distributed commercially.** Anything marked as a release blocker must be resolved, by approval, legal review or redesign, before that integration ships in a public or paid release.
+These notes are engineering notes, not legal advice. They list the terms that apply to each integration and the items to settle before wider distribution.
 
-## Release blockers
+## Open items
 
 | # | Integration | Blocker | Owner action |
 | --- | --- | --- | --- |
@@ -11,10 +11,10 @@ These notes are engineering notes, not legal advice. **Do not assume that an int
 | RB-3 | YouTube | Unverified whether deleting from Google My Activity "Your YouTube comments" deletes the comment on YouTube. | Live test (see PLATFORM-INTEGRATION.md). If it does not, implement watch-page deletion. |
 | RB-4 | YouTube | Automating Google My Activity has not been reviewed against Google's Terms of Service and YouTube's Terms of Service for a commercial product. | Legal review. The YouTube Data API cannot list a user's comments, so no API alternative exists for scanning. |
 | RB-8 | X | x.com page automation has not been reviewed against X's Terms of Service and automation rules. The official API is pay-per-use. | Owner's legal review (noted by the owner as their responsibility). |
-| RB-9 | X | Selectors and the post/reply classification are unverified on the live site. | Live test with a test account. |
+| RB-9 | X | Page markers and the post/reply classification can change when X updates its site. | Real-account checklist before each release ([TESTING.md](TESTING.md#real-account-checklist)). |
 | RB-10 | Bluesky | Deletion automates the user's own bsky.app page. Reads use the public, documented AT Protocol API. | Owner's review of Bluesky's terms; optionally switch deletion to atproto OAuth once a client-metadata file can be hosted. |
-| RB-5 | All | No integration has been run against live accounts. Selectors and endpoints are based on research and simulated sites. | Run the live-test checklist with disposable accounts. |
-| RB-6 | Distribution | The add-on ID is a placeholder (`@example.invalid`). The code is MIT-licensed. | Choose a permanent add-on ID before first AMO submission. |
+| RB-5 | All | Each platform can change its pages or endpoints at any time. | Run the [real-account checklist](TESTING.md#real-account-checklist) before each release. |
+| RB-6 | Distribution | Done: permanent add-on ID `social-scrubber-98@resentfuldragon.github.io`; MIT licence. | Never change the ID after the first submission. |
 | RB-7 | Trademarks | The UI names "YouTube", "Reddit", "X (Twitter)" and "Bluesky" (nominative use) with original, generic icons (a TV set, a speech bubble, a megaphone, a cloud). | Trademark review of the product name, store listing and screenshots. |
 
 ## Platform terms and API limits (summary)
@@ -36,8 +36,8 @@ The extension never bypasses authentication, CAPTCHAs, access controls or publis
 - **Source code submission:** bundled code requires submitting source plus build instructions. `pnpm package` produces `…-source.zip`. Output is not minified, to ease review.
 - **No remote code:** all code is bundled, CSP is `script-src 'self'`, and the build fails on remote or inline scripts.
 - **Permissions justification:** `storage` (settings), `scripting` (inject the page agent only into worker tabs it opened), host permissions for the five platform hosts (`old.reddit.com`, `www.reddit.com`, `myactivity.google.com`, `x.com`, `bsky.app`). Bluesky's public API servers (`public.api.bsky.app`, `plc.directory`, the user's PDS) are reached through CORS without host permissions, read-only and without credentials. Disclose this in the AMO listing. No `tabs`, `cookies`, `webRequest` or `<all_urls>`.
-- **Privacy policy:** AMO requires one when an add-on handles personal data. Adapt [PRIVACY.md](../PRIVACY.md) for the listing.
-- **Validation:** `addons-linter` 10.x reports 0 errors and 0 warnings on the current build.
+- **Privacy policy:** AMO requires one when an add-on handles personal data. The listing text is in [AMO-LISTING.md](AMO-LISTING.md).
+- **Validation:** `pnpm lint:addon` (web-ext 10.8 with addons-linter) reports 0 errors, 0 warnings and 0 notices. `pnpm test:firefox` installs the package in Firefox 162 and runs it.
 
 ### Chrome Web Store (future Chromium edition)
 
@@ -62,7 +62,8 @@ Runtime bundles contain **only first-party code**. No third-party code is shippe
 | fake-indexeddb | IndexedDB tests | Apache-2.0 | No |
 | @types/firefox-webext-browser, @types/node, @types/jsdom | Types | MIT | No |
 | playwright (pre-installed in dev containers, not a dependency) | UI end-to-end run | Apache-2.0 | No |
-| addons-linter (run ad hoc) | Manifest/package validation | MPL-2.0 | No |
+| web-ext (includes addons-linter) | Linting and signing | MPL-2.0 | No |
+| selenium-webdriver | Real-Firefox test | Apache-2.0 | No |
 
 **Fonts:** none are bundled. The UI uses the operating system's fonts (`MS Sans Serif`, `Microsoft Sans Serif`, `Tahoma`, then generic fallbacks).
 

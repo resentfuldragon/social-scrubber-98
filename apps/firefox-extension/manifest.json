@@ -4,10 +4,11 @@
   "short_name": "Scrubber 98",
   "version": "0.1.0",
   "description": "Retro-styled, local-first tool to back up and delete your own YouTube comments, Reddit posts and comments, X posts and replies, and Bluesky posts and replies.",
-  "author": "Social Scrubber 98 contributors",
+  "author": "resentfuldragon",
+  "homepage_url": "https://github.com/resentfuldragon/social-scrubber-98",
   "browser_specific_settings": {
     "gecko": {
-      "id": "social-scrubber-98@example.invalid",
+      "id": "social-scrubber-98@resentfuldragon.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [

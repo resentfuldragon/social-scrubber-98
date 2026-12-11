@@ -40,7 +40,7 @@ export function queueTab(store: Store, progressWin: ProgressWindow): HTMLElement
     rowKey: (j) => j.id,
     onFocusChange: (j) => void selectJob(j),
     rowClass: (j) => (selectedJob?.id === j.id ? 'selected' : null),
-    emptyText: 'No jobs yet. Start an operation from the YouTube or Reddit tab.',
+    emptyText: 'No jobs yet. Start an operation from a platform tab.',
   });
   jobs.setSort('created', 'desc');
 
