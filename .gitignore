@@ -1,0 +1,8 @@
+node_modules/
+dist/
+artifacts/
+*.log
+.DS_Store
+coverage/
+.vite/
+apps/firefox-extension/dev/screenshots/

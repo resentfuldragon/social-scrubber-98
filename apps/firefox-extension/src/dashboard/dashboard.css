@@ -1,0 +1,51 @@
+html,
+body {
+  height: 100%;
+}
+
+body {
+  padding: 8px;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.main-window {
+  width: 100%;
+  height: 100%;
+  max-width: 1600px;
+}
+
+body.restored #app {
+  align-items: flex-start;
+  padding-top: 24px;
+}
+
+body.restored .main-window {
+  width: min(1100px, 100%);
+  height: min(760px, calc(100% - 32px));
+}
+
+.main-window > .window-body {
+  padding: 2px 2px 0;
+}
+
+.tab-panel > * {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  body {
+    padding: 0;
+    overflow: auto;
+  }
+  .main-window {
+    min-height: 100%;
+    height: auto;
+  }
+}

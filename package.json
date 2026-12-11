@@ -1,0 +1,39 @@
+{
+  "name": "social-scrubber-98",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Social Scrubber 98 \u2014 a local-first digital footprint maintenance utility (Firefox extension + shared core).",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "pnpm --filter @ss98/firefox-extension build",
+    "package": "pnpm --filter @ss98/firefox-extension package",
+    "dev:harness": "pnpm --filter @ss98/firefox-extension dev:harness",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "icons": "node scripts/generate-icons.ts",
+    "check": "pnpm typecheck && pnpm test && pnpm build",
+    "test:ui": "node apps/firefox-extension/dev/ui-e2e.ts",
+    "screenshots": "node apps/firefox-extension/dev/ui-e2e.ts --scale=2"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "143.0.1",
+    "@types/node": "22.20.7",
+    "fake-indexeddb": "6.2.8",
+    "jsdom": "27.4.0",
+    "@types/jsdom": "27.0.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vitest": "4.1.11"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

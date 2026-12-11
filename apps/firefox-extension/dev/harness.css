@@ -1,0 +1,12 @@
+.ss98-dev-banner {
+  position: fixed;
+  right: 12px;
+  bottom: 2px;
+  z-index: 5000;
+  background: #ffff00;
+  color: #000;
+  font: bold 10px Tahoma, Arial, sans-serif;
+  padding: 1px 6px;
+  box-shadow: inset 0 0 0 1px #000;
+  pointer-events: none;
+}

@@ -1,0 +1,52 @@
+body {
+  width: 340px;
+  background: var(--face);
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+#app > .window {
+  box-shadow: var(--bevel-window);
+}
+
+.popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.popup-title {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.platform-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.platform-button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  min-width: 0;
+  padding: 6px 2px;
+}
+
+.platform-button .small {
+  font-size: 10px;
+}
+
+.platform-button:not(:disabled):active {
+  padding: 7px 5px 5px 7px;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@ss98/firefox-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.ts",
+    "package": "node build.ts --package",
+    "dev:harness": "vite --config dev/vite.harness.config.ts"
+  },
+  "dependencies": {
+    "@ss98/shared-types": "workspace:*",
+    "@ss98/core": "workspace:*",
+    "@ss98/storage": "workspace:*",
+    "@ss98/entitlements": "workspace:*",
+    "@ss98/browser-bridge": "workspace:*",
+    "@ss98/platform-reddit": "workspace:*",
+    "@ss98/platform-youtube": "workspace:*",
+    "@ss98/ui-retro": "workspace:*",
+    "@ss98/platform-x": "workspace:*",
+    "@ss98/platform-bluesky": "workspace:*"
+  }
+}

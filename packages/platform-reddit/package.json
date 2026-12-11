@@ -1,0 +1,20 @@
+{
+  "name": "@ss98/platform-reddit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./agent": "./src/agent/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@ss98/shared-types": "workspace:*",
+    "@ss98/browser-bridge": "workspace:*"
+  },
+  "devDependencies": {
+    "@ss98/core": "workspace:*",
+    "@ss98/storage": "workspace:*",
+    "@ss98/entitlements": "workspace:*"
+  }
+}

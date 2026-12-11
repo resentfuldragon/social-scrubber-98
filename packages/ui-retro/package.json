@@ -1,0 +1,9 @@
+{
+  "name": "@ss98/ui-retro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./retro.css": "./src/styles/retro.css", "./pixel-art": "./src/icons/pixel-art.ts" },
+  "types": "./src/index.ts",
+  "dependencies": { "@ss98/shared-types": "workspace:*" }
+}
