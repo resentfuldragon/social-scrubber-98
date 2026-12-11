@@ -108,9 +108,14 @@ async function main(): Promise<void> {
     // Mirror the browser console (background and extension pages) to stdout, captured below.
     .setPreference('devtools.console.stdout.chrome', true)
     .setPreference('devtools.console.stdout.content', true)
-    // No remote-settings or update traffic during the test.
+    // No remote settings, experiments, studies, telemetry or update traffic during the test.
     .setPreference('services.settings.server', 'data:,')
-    .setPreference('app.update.disabledForTesting', true);
+    .setPreference('app.update.disabledForTesting', true)
+    .setPreference('messaging-system.rsexperimentloader.enabled', false)
+    .setPreference('app.normandy.enabled', false)
+    .setPreference('app.shield.optoutstudies.enabled', false)
+    .setPreference('datareporting.policy.dataSubmissionEnabled', false)
+    .setPreference('toolkit.telemetry.reportingpolicy.firstRun', false);
   options.setAcceptInsecureCerts(true);
   if (process.env.FIREFOX_BIN) options.setBinary(process.env.FIREFOX_BIN);
   // Firefox treats moz-extension pages as privileged; geckodriver must be allowed to drive them.
@@ -137,6 +142,9 @@ async function main(): Promise<void> {
     await clickByText(driver, 'button', 'OK');
     // Prove the console capture works (logged and uncaught errors), so "no errors" below means something.
     await driver.executeScript(`console.error('${PROBE}'); setTimeout(() => { throw new Error('${PROBE}-uncaught'); }, 0);`);
+    // …and from the background script.
+    await driver.executeAsyncScript(`const done = arguments[arguments.length - 1];
+      browser.runtime.getBackgroundPage().then((bg) => { bg.console.error('${PROBE}-background'); done(true); }, (e) => done(String(e)));`);
 
     // Control Panel: every platform tab shows the permission state reported by the background.
     for (const name of PLATFORMS) {
@@ -208,9 +216,10 @@ async function main(): Promise<void> {
   const logLines = readFileSync(consoleLog, 'utf8').split('\n');
   assert(logLines.some((l) => l.includes(PROBE) && !l.includes('uncaught')), `console capture is not working (probe not found in ${consoleLog})`);
   assert(logLines.some((l) => l.includes(`${PROBE}-uncaught`)), `uncaught errors are not captured (probe not found in ${consoleLog})`);
+  assert(logLines.some((l) => l.includes(`${PROBE}-background`)), `background console is not captured (probe not found in ${consoleLog})`);
   // Only extension pages and about:blank run in this profile, so every error or warning counts,
   // except Firefox's own start-up noise (its internal modules, remote settings, graphics).
-  const FIREFOX_INTERNAL = /resource:\/\/|chrome:\/\/|moz-src:\/\/|RSLoader|Remote Settings|unrecognized command line flag|nsIFaviconService|\[GFX|RenderCompositor/;
+  const FIREFOX_INTERNAL = /resource:\/\/|chrome:\/\/|moz-src:\/\/|RSLoader|Remote Settings|unrecognized command line flag|nsIFaviconService|\[GFX|RenderCompositor|^console\.error: "Experiment .* has unknown featureId/;
   const errors = logLines.filter((l) => /^(console\.(error|warn)|JavaScript (error|warning))|uncaught|content.security.policy/i.test(l) && !l.includes(PROBE) && !FIREFOX_INTERNAL.test(l));
   console.log(`Console lines: ${logLines.length}; extension errors or warnings: ${errors.length} (full log: ${consoleLog})`);
   for (const e of errors) console.log(`  ${e}`);
