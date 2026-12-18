@@ -200,6 +200,10 @@ describe('Reddit adapter (simulated server)', () => {
     // Every edit was followed by an info read before the delete.
     const seq = r.requests.filter((q) => q.path.includes('t1_c0') || q.body?.includes('t1_c0')).map((q) => q.path.split('?')[0]);
     expect(seq).toEqual(['/api/editusertext', '/api/info.json', '/api/del', '/api/info.json']);
+    // Every overwrite posted to Reddit ends with the signature.
+    const edits = r.requests.filter((q) => q.path.startsWith('/api/editusertext')).map((q) => new URLSearchParams(q.body ?? '').get('text') ?? '');
+    expect(edits.length).toBeGreaterThan(0);
+    for (const text of edits) expect(text).toMatch(/\S\n\nScrambled by Social Scrubber 98$/);
     const logs = await service.queryLogs({});
     expect(JSON.stringify(logs)).not.toContain('mh-secret-1');
   });

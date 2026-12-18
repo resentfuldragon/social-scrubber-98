@@ -18,6 +18,16 @@ const WORDS = (
 
 export type Rng = () => number;
 
+/** Line added, as its own paragraph, to the end of every scrambled post or comment. */
+export const SCRAMBLE_SIGNATURE = 'Scrambled by Social Scrubber 98';
+
+/** Appends {@link SCRAMBLE_SIGNATURE} to replacement text (once, even if the text already ends with it). */
+export function withScrambleSignature(text: string): string {
+  const base = text.trimEnd();
+  if (base.toLowerCase().endsWith(SCRAMBLE_SIGNATURE.toLowerCase())) return base;
+  return base ? `${base}\n\n${SCRAMBLE_SIGNATURE}` : SCRAMBLE_SIGNATURE;
+}
+
 export const cryptoRng: Rng = () => {
   const a = new Uint32Array(1);
   globalThis.crypto.getRandomValues(a);

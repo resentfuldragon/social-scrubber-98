@@ -14,7 +14,7 @@ _Last updated: 2026-12-11. Version 0.1.0._
 | 4 — Shared processing infrastructure | Done | Persistent queue, stage-level persistence, pause/resume/cancel/retry, restart recovery with confirmation, account-switch detection, progress and ETA, filters, capability registry |
 | 5 — Backups and privacy | Done | JSON, CSV, offline HTML archive; retention settings; activity log; data removal; text-storage opt-out; minimal permissions |
 | 6 — Visual polish | Done | Original pixel-art icons (16–128 px), bevels, segmented progress, dialogs, menus, list view with classic scrollbar, tooltips, high-contrast theme, scaling, reduced motion |
-| 7 — Quality assurance | Done | 119 unit and integration tests (11 suites), a UI walkthrough in Chromium, and an end-to-end run in real Firefox 162. See [TESTING.md](TESTING.md). |
+| 7 — Quality assurance | Done | 121 unit and integration tests (11 suites), a UI walkthrough in Chromium, and an end-to-end run in real Firefox 162. See [TESTING.md](TESTING.md). |
 | 8 — Packaging and release | Done | `pnpm package` → add-on ZIP + source ZIP (reproducible); `web-ext lint` 0 errors / 0 warnings; `pnpm sign`; CI and tag-triggered signed releases; AMO listing material |
 | 9 — Real-account test pass | In progress (maintainer) | [Real-account checklist](TESTING.md#real-account-checklist) |
 

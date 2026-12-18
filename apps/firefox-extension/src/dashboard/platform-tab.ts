@@ -3,7 +3,7 @@
  * platforms get a working tab without UI changes: available operations,
  * filter fields and list columns all come from the capability registry.
  */
-import { type ItemView, applyFilter, selection } from '@ss98/core';
+import { type ItemView, SCRAMBLE_SIGNATURE, applyFilter, selection } from '@ss98/core';
 import {
   type FilterSpec,
   type ItemStatus,
@@ -194,8 +194,8 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
       operation === 'delete'
         ? `Permanently deletes the selected ${noun()}, verifying each deletion. ${d.capabilities.edit !== 'supported' ? `${d.name} items can only be deleted.` : ''}`
         : operation === 'scramble'
-          ? `Overwrites the selected ${noun()} with replacement text, then verifies the new text on the platform. They stay published.${store.target(id) !== 'comments' && d.targets.some((t) => t.id === 'posts') ? ' Only the body of text posts can be overwritten; titles and link posts cannot.' : ''}`
-          : 'Overwrites each comment, verifies the overwrite, then deletes it and verifies the deletion. This does not guarantee removal from third-party archives.',
+          ? `Overwrites the selected ${noun()} with replacement text ending in "${SCRAMBLE_SIGNATURE}", then verifies the new text on the platform. They stay published.${store.target(id) !== 'comments' && d.targets.some((t) => t.id === 'posts') ? ' Only the body of text posts can be overwritten; titles and link posts cannot.' : ''}`
+          : `Overwrites each item with replacement text ending in "${SCRAMBLE_SIGNATURE}", verifies the overwrite, then deletes it and verifies the deletion. This does not guarantee removal from third-party archives.`,
     );
   }
 
@@ -692,7 +692,7 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
       }
       const preview = await store.client.api.previewJob(id, operation, ids);
       const scr = operation !== 'delete';
-      const replLabel = scr ? (replacement.mode === 'custom' ? `"${(replacement.customText ?? '').slice(0, 40)}"` : 'Lorem Ipsum') : null;
+      const replLabel = scr ? `${replacement.mode === 'custom' ? `"${(replacement.customText ?? '').slice(0, 40)}"` : 'Lorem Ipsum'} + "${SCRAMBLE_SIGNATURE}"` : null;
       const res = await confirmOperation(preview, d, settings(), { replacementLabel: replLabel });
       if (res.exportFirst) {
         exportBackup();

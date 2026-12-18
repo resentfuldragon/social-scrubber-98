@@ -11,6 +11,7 @@ import {
   exportHtml,
   exportJson,
   generateLorem,
+  withScrambleSignature,
   jsonForScript,
   maskAccount,
   normalizeSettings,
@@ -96,6 +97,13 @@ describe('lorem', () => {
     expect(t).toMatch(/^[A-Za-z ,.]+$/);
     expect(generateLorem({ length: 120, rng: seededRng(1) })).toBe(t);
     expect(generateLorem({ length: 120, rng: seededRng(2) })).not.toBe(t);
+  });
+
+  it('signs scrambled text once, as its own paragraph', () => {
+    expect(withScrambleSignature('Lorem ipsum dolor.')).toBe('Lorem ipsum dolor.\n\nScrambled by Social Scrubber 98');
+    expect(withScrambleSignature('[removed]  \n')).toBe('[removed]\n\nScrambled by Social Scrubber 98');
+    expect(withScrambleSignature('Bye.\n\nScrambled by Social Scrubber 98')).toBe('Bye.\n\nScrambled by Social Scrubber 98');
+    expect(withScrambleSignature('   ')).toBe('Scrambled by Social Scrubber 98');
   });
 });
 

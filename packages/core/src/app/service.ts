@@ -35,7 +35,7 @@ import { ActivityLog, exportLogs } from '../logger/index.ts';
 import { QueueStore } from '../queue/index.ts';
 import { PlatformRegistry } from '../registry/index.ts';
 import { BACKUP_DISCLAIMER, exportSnapshot, toBackupItem } from '../backup/index.ts';
-import { type Rng, cryptoRng, generateLorem, loremLengthFor } from '../text/lorem.ts';
+import { type Rng, SCRAMBLE_SIGNATURE, cryptoRng, generateLorem, loremLengthFor, withScrambleSignature } from '../text/lorem.ts';
 import { type Clock, type Sleep, isoNow, maskAccount, newId, preview, sleep as defaultSleep, systemClock } from '../util/index.ts';
 import { ItemStore } from './item-store.ts';
 import { COLLECTIONS, type ExclusionRecord, type ExclusionType, exclusionId } from './schema.ts';
@@ -135,10 +135,12 @@ export class ScrubberService implements ScrubberApi {
       log: this.log,
       entitlements: deps.entitlements,
       settings: () => this.engineSettings(),
-      replacementText: (job, item) => {
-        if (job.replacement?.mode === 'custom' && job.replacement.customText) return job.replacement.customText;
-        return generateLorem({ length: loremLengthFor(job.replacement?.loremLength, item?.textLength ?? null), rng: this.rng });
-      },
+      replacementText: (job, item) =>
+        withScrambleSignature(
+          job.replacement?.mode === 'custom' && job.replacement.customText
+            ? job.replacement.customText
+            : generateLorem({ length: loremLengthFor(job.replacement?.loremLength, item?.textLength ?? null), rng: this.rng }),
+        ),
       isPlatformBusy: (p) => this.scans.get(p)?.state.state === 'running',
       storeText: () => this.settings.get().backups.storeOriginalText,
       clock: this.clock,
@@ -473,7 +475,7 @@ export class ScrubberService implements ScrubberApi {
       case 'delete':
         return `Deleting is permanent. ${platformName} does not offer a way to restore deleted ${noun}, and Social Scrubber 98 cannot undo it.`;
       case 'scramble':
-        return `Overwriting replaces the text on the platform. The original text cannot be restored there (your backup keeps a local copy).${byType.posts ? ' Post titles cannot be changed, and link posts have no text to overwrite.' : ''}`;
+        return `Overwriting replaces the text on the platform, ending with "${SCRAMBLE_SIGNATURE}". The original text cannot be restored there (your backup keeps a local copy).${byType.posts ? ' Post titles cannot be changed, and link posts have no text to overwrite.' : ''}`;
       case 'scramble_delete':
         return `Each ${one} is overwritten, the overwrite is verified, and then it is permanently deleted. Neither step can be undone.`;
     }

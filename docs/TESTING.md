@@ -82,7 +82,7 @@ Run this with accounts you own before each release. Export a backup first, start
 **Reddit**
 
 - [ ] Scan with Target = Both (more than 100 comments, so paging runs).
-- [ ] Delete 1 text post and 1 link post; Scramble 1 text post and 2 comments, then confirm on reddit.com that the text changed.
+- [ ] Delete 1 text post and 1 link post; Scramble 1 text post and 2 comments, then confirm on reddit.com that the text changed and ends with "Scrambled by Social Scrubber 98".
 - [ ] Scramble and Delete 2 more; Delete 2 more. Every stage shows V (verified) in the Task Queue.
 - [ ] An archived comment with "delete it anyway" on and off.
 - [ ] Repeat a delete on `www.reddit.com` (Settings › Appearance › Reddit worker page).

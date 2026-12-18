@@ -12,7 +12,7 @@ pnpm install
 
 ```sh
 pnpm typecheck     # tsc across every package and the app
-pnpm test          # Vitest: unit + integration (119 tests, < 1 min)
+pnpm test          # Vitest: unit + integration (121 tests, < 1 min)
 pnpm build         # extension → apps/firefox-extension/dist
 pnpm check         # typecheck, test, build and lint:addon
 pnpm package       # + artifacts/*.zip (unsigned add-on + source)

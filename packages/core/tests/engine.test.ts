@@ -31,7 +31,18 @@ describe('BulkEngine — basic operations', () => {
       const c = h.adapter.comments.get(t.nativeId)!;
       expect(c.deleted).toBe(false);
       expect(c.body).toBe(t.replacementText);
-      expect(t.replacementText).toMatch(/^[A-Za-z ,.]+$/);
+      // Lorem Ipsum, then the signature as its own paragraph.
+      expect(t.replacementText).toMatch(/^[A-Za-z ,.]+\n\nScrambled by Social Scrubber 98$/);
+    }
+  });
+
+  it('signs custom replacement text too', async () => {
+    const h = await makeHarness({ count: 2 });
+    const ids = await scanAll(h);
+    await runJob(h, 'scramble', ids, { replacement: { mode: 'custom', customText: 'Gone fishing.' } });
+    for (const id of ids) {
+      const c = h.adapter.comments.get((await h.service.items.get(id))!.nativeId)!;
+      expect(c.body).toBe('Gone fishing.\n\nScrambled by Social Scrubber 98');
     }
   });
 

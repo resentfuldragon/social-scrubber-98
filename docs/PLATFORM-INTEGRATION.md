@@ -64,6 +64,8 @@ The Reddit page agent (`packages/platform-reddit/src/agent`) runs inside a Reddi
 | `edit` | `POST /api/editusertext` (`api_type=json`, `thing_id`, `text`, `uh=<modhash>`), after a fresh identity check |
 | `del` | `POST /api/del` (`id`, `uh=<modhash>`), after a fresh identity check |
 
+**Replacement text** is locally generated Lorem Ipsum or the user's own text, followed by a blank line and `Scrambled by Social Scrubber 98` (`withScrambleSignature` in `packages/core/src/text/lorem.ts`). Verification compares the whole text, signature included.
+
 **Posts** (`t3_` ids) use the same delete, edit and info endpoints as comments (`t1_`). Only a text post's body can be overwritten. Titles can never be edited, and link, image and video posts have no editable body, so the adapter refuses to "scramble" them (`edit_refused`) before sending anything. With **Scramble and Delete** plus "delete it anyway" ticked, such posts are deleted without an overwrite. A deleted post shows author `[deleted]` in `/api/info`, which is what verification checks. The title and other people's comments remain visible on Reddit.
 
 The adapter then:
