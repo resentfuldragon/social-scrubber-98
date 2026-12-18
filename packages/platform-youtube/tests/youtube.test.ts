@@ -195,7 +195,7 @@ describe('YouTube adapter (simulated My Activity page)', () => {
     const warn = await service.queryLogs({ levels: ['WARNING'] });
     expect(warn.some((l) => /reappeared/.test(l.message))).toBe(true);
     await expect(
-      service.createJob({ platform: 'youtube', operation: 'scramble', itemIds: [], expectedAccountId: me.id, replacement: { mode: 'lorem' }, confirmation: { acknowledged: true } }),
+      service.createJob({ platform: 'youtube', operation: 'scramble', itemIds: [], expectedAccountId: me.id, replacement: { mode: 'words' }, confirmation: { acknowledged: true } }),
     ).rejects.toMatchObject({ code: 'unsupported' });
   }, 30_000);
 });

@@ -64,7 +64,7 @@ The Reddit page agent (`packages/platform-reddit/src/agent`) runs inside a Reddi
 | `edit` | `POST /api/editusertext` (`api_type=json`, `thing_id`, `text`, `uh=<modhash>`), after a fresh identity check |
 | `del` | `POST /api/del` (`id`, `uh=<modhash>`), after a fresh identity check |
 
-**Replacement text** is locally generated Lorem Ipsum or the user's own text, followed by a blank line and `Scrambled by Social Scrubber 98` (`withScrambleSignature` in `packages/core/src/text/lorem.ts`). Verification compares the whole text, signature included.
+**Replacement text** is random safe-for-work words generated locally (e.g. "maple chair read forest ocean axiom") or the user's own text, followed by a blank line and `Scrambled by Social Scrubber 98` (`generateRandomWords` and `withScrambleSignature` in `packages/core/src/text/random-words.ts`). Verification compares the whole text, signature included.
 
 **Posts** (`t3_` ids) use the same delete, edit and info endpoints as comments (`t1_`). Only a text post's body can be overwritten. Titles can never be edited, and link, image and video posts have no editable body, so the adapter refuses to "scramble" them (`edit_refused`) before sending anything. With **Scramble and Delete** plus "delete it anyway" ticked, such posts are deleted without an overwrite. A deleted post shows author `[deleted]` in `/api/info`, which is what verification checks. The title and other people's comments remain visible on Reddit.
 
@@ -77,7 +77,7 @@ The adapter then:
 - maps `TOO_OLD`/archived/locked to `edit_refused`, `NOT_AUTHOR` to `not_owner`, and 401/403 (after re-checking identity) to `auth_required` or `account_mismatch`;
 - **verifies** each overwrite (`/api/info` returns exactly the replacement text) and each deletion (`/api/info` shows author `[deleted]`, or no longer returns the comment).
 
-Lorem Ipsum replacement text is generated locally from ASCII letters, spaces, commas and periods only, so Markdown rendering cannot change it and verification can compare it exactly.
+Generated replacement words come from a fixed list of about 540 everyday words (nature, food, household objects, simple verbs and adjectives), chosen to avoid people, bodies, violence, drugs, politics, brands and slang double meanings. They are lowercase letters and spaces only, so Markdown rendering cannot change them and verification can compare the text exactly.
 
 ### Rate limits
 

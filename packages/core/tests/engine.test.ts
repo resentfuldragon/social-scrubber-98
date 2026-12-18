@@ -31,8 +31,8 @@ describe('BulkEngine — basic operations', () => {
       const c = h.adapter.comments.get(t.nativeId)!;
       expect(c.deleted).toBe(false);
       expect(c.body).toBe(t.replacementText);
-      // Lorem Ipsum, then the signature as its own paragraph.
-      expect(t.replacementText).toMatch(/^[A-Za-z ,.]+\n\nScrambled by Social Scrubber 98$/);
+      // Random lowercase words, then the signature as its own paragraph.
+      expect(t.replacementText).toMatch(/^[a-z]+( [a-z]+)+\n\nScrambled by Social Scrubber 98$/);
     }
   });
 
@@ -85,7 +85,7 @@ describe('BulkEngine — basic operations', () => {
       h.service.createJob({ platform: 'mock', operation: 'delete', itemIds: ids, expectedAccountId: 'acct-1', replacement: null, confirmation: { acknowledged: false } }),
     ).rejects.toMatchObject({ code: 'confirmation_required' });
     await expect(
-      h.service.createJob({ platform: 'mock', operation: 'scramble', itemIds: ids, expectedAccountId: 'acct-1', replacement: { mode: 'lorem' }, confirmation: { acknowledged: true } }),
+      h.service.createJob({ platform: 'mock', operation: 'scramble', itemIds: ids, expectedAccountId: 'acct-1', replacement: { mode: 'words' }, confirmation: { acknowledged: true } }),
     ).rejects.toMatchObject({ code: 'unsupported' });
     expect(h.adapter.callCount('delete') + h.adapter.callCount('edit')).toBe(0);
   });

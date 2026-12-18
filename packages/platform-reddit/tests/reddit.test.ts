@@ -105,8 +105,8 @@ describe('Reddit adapter (simulated server)', () => {
     const { adapter } = setup(r);
     await adapter.prepare();
     const ref = (n: string) => ({ itemId: `x:${n}`, nativeId: n, accountId: 't2_abc123', contentType: 'comment' as const, permalink: null, createdAt: null });
-    await adapter.editItem(ref('t1_c0'), 'Lorem ipsum dolor.', me);
-    expect(await adapter.verify(ref('t1_c0'), { kind: 'edited', text: 'Lorem ipsum dolor.' })).toMatchObject({ verified: true });
+    await adapter.editItem(ref('t1_c0'), 'maple chair read forest.', me);
+    expect(await adapter.verify(ref('t1_c0'), { kind: 'edited', text: 'maple chair read forest.' })).toMatchObject({ verified: true });
     expect((await adapter.verify(ref('t1_c0'), { kind: 'edited', text: 'Something else' })).verified).toBe(false);
     await expect(adapter.editItem(ref('t1_c1'), 'x', me)).rejects.toMatchObject({ code: 'edit_refused' });
   });
@@ -185,7 +185,7 @@ describe('Reddit adapter (simulated server)', () => {
       operation: 'scramble_delete',
       itemIds: ids,
       expectedAccountId: 't2_abc123',
-      replacement: { mode: 'lorem', loremLength: 'match' },
+      replacement: { mode: 'words', wordsLength: 'match' },
       options: { deleteIfEditRefused: false },
       confirmation: { acknowledged: true },
     });
@@ -235,8 +235,8 @@ describe('Reddit posts (simulated server)', () => {
     await adapter.prepare();
     await adapter.deleteItem(ref('t3_p1'), me);
     expect(await adapter.verify(ref('t3_p1'), { kind: 'deleted' })).toMatchObject({ verified: true });
-    await adapter.editItem(ref('t3_p0', { isSelf: true }), 'Lorem ipsum.', me);
-    expect(await adapter.verify(ref('t3_p0'), { kind: 'edited', text: 'Lorem ipsum.' })).toMatchObject({ verified: true });
+    await adapter.editItem(ref('t3_p0', { isSelf: true }), 'ocean axiom rug.', me);
+    expect(await adapter.verify(ref('t3_p0'), { kind: 'edited', text: 'ocean axiom rug.' })).toMatchObject({ verified: true });
     await expect(adapter.editItem(ref('t3_p2', { isSelf: false }), 'x', me)).rejects.toMatchObject({ code: 'edit_refused' });
     expect(r.requests.some((q) => q.path === '/api/editusertext' && q.body?.includes('t3_p2'))).toBe(false);
   });
@@ -259,7 +259,7 @@ describe('Reddit posts (simulated server)', () => {
       operation: 'scramble_delete',
       itemIds: items.map((v) => v.item.id),
       expectedAccountId: 't2_abc123',
-      replacement: { mode: 'lorem', loremLength: 'short' },
+      replacement: { mode: 'words', wordsLength: 'short' },
       options: { deleteIfEditRefused: true },
       confirmation: { acknowledged: true },
     });

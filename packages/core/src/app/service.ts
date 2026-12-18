@@ -35,7 +35,7 @@ import { ActivityLog, exportLogs } from '../logger/index.ts';
 import { QueueStore } from '../queue/index.ts';
 import { PlatformRegistry } from '../registry/index.ts';
 import { BACKUP_DISCLAIMER, exportSnapshot, toBackupItem } from '../backup/index.ts';
-import { type Rng, SCRAMBLE_SIGNATURE, cryptoRng, generateLorem, loremLengthFor, withScrambleSignature } from '../text/lorem.ts';
+import { type Rng, SCRAMBLE_SIGNATURE, cryptoRng, generateRandomWords, replacementLengthFor, withScrambleSignature } from '../text/random-words.ts';
 import { type Clock, type Sleep, isoNow, maskAccount, newId, preview, sleep as defaultSleep, systemClock } from '../util/index.ts';
 import { ItemStore } from './item-store.ts';
 import { COLLECTIONS, type ExclusionRecord, type ExclusionType, exclusionId } from './schema.ts';
@@ -139,7 +139,7 @@ export class ScrubberService implements ScrubberApi {
         withScrambleSignature(
           job.replacement?.mode === 'custom' && job.replacement.customText
             ? job.replacement.customText
-            : generateLorem({ length: loremLengthFor(job.replacement?.loremLength, item?.textLength ?? null), rng: this.rng }),
+            : generateRandomWords({ length: replacementLengthFor(job.replacement?.wordsLength, item?.textLength ?? null), rng: this.rng }),
         ),
       isPlatformBusy: (p) => this.scans.get(p)?.state.state === 'running',
       storeText: () => this.settings.get().backups.storeOriginalText,

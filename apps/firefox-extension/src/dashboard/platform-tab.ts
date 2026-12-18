@@ -62,7 +62,7 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
   let views: ItemView[] = [];
   let shown: ItemView[] = [];
   let operation: OperationKind = d.operations[0] ?? 'delete';
-  let replacement: ReplacementSpec = { mode: 'lorem', loremLength: 'match' };
+  let replacement: ReplacementSpec = { mode: 'words', wordsLength: 'match' };
   let deleteIfEditRefused = false;
 
   // ------------------------------------------------------------ targets
@@ -142,7 +142,7 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
     },
     { label: 'Operation', inline: true },
   );
-  const loremLen = select<'match' | 'short' | 'medium' | 'long'>(
+  const wordsLen = select<'match' | 'short' | 'medium' | 'long'>(
     [
       { value: 'match', label: 'Match original length' },
       { value: 'short', label: 'Short' },
@@ -150,18 +150,18 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
       { value: 'long', label: 'Long' },
     ],
     'match',
-    (v) => (replacement = { ...replacement, loremLength: v }),
-    'Lorem Ipsum length',
+    (v) => (replacement = { ...replacement, wordsLength: v }),
+    'Random words length',
   );
   const customText = h('input', { type: 'text', placeholder: 'Replacement text', aria: { label: 'Custom replacement text' }, style: { flex: '1', minWidth: '160px' } });
   customText.addEventListener('input', () => (replacement = { ...replacement, customText: customText.value }));
-  const replRadios = radioGroup<'lorem' | 'custom'>(
+  const replRadios = radioGroup<'words' | 'custom'>(
     `${id}-repl`,
     [
-      { value: 'lorem', label: 'Lorem Ipsum (generated locally)' },
+      { value: 'words', label: 'Random words (generated locally)' },
       { value: 'custom', label: 'Custom text:' },
     ],
-    'lorem',
+    'words',
     (v) => {
       replacement = { ...replacement, mode: v };
       renderOperation();
@@ -169,7 +169,7 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
     { label: 'Replacement text', inline: true },
   );
   const fallback = checkbox('If a comment cannot be overwritten (archived/locked), delete it anyway', false, (v) => (deleteIfEditRefused = v));
-  const replBox = h('div', { class: 'field-row', style: { flexWrap: 'wrap' } }, replRadios.root, loremLen, customText);
+  const replBox = h('div', { class: 'field-row', style: { flexWrap: 'wrap' } }, replRadios.root, wordsLen, customText);
   const startBtn = button({ label: '&Start Operation…', iconId: 'play', onClick: () => void start(), variant: 'default' });
   const pauseBtn = button({ label: '&Pause', iconId: 'pause', onClick: () => void pauseActive(), variant: 'compact' });
   const resumeBtn = button({ label: 'Res&ume', iconId: 'play', onClick: () => void resumeActive(), variant: 'compact' });
@@ -187,7 +187,7 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
     const scr = operation === 'scramble' || operation === 'scramble_delete';
     replBox.hidden = !scr;
     fallback.root.hidden = operation !== 'scramble_delete';
-    loremLen.disabled = replacement.mode !== 'lorem';
+    wordsLen.disabled = replacement.mode !== 'words';
     customText.disabled = replacement.mode !== 'custom';
     setText(
       opNote,
@@ -673,7 +673,7 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
     const ids = selectedIds();
     if (!ids.length) return;
     if ((operation === 'scramble' || operation === 'scramble_delete') && replacement.mode === 'custom' && !replacement.customText?.trim()) {
-      await alertBox('Replacement Text', 'warning', 'Enter the custom replacement text, or choose Lorem Ipsum.');
+      await alertBox('Replacement Text', 'warning', 'Enter the custom replacement text, or choose Random words.');
       return;
     }
     startBtn.disabled = true;
@@ -692,7 +692,7 @@ export function platformTab(store: Store, d: PlatformDescriptor, progressWin: Pr
       }
       const preview = await store.client.api.previewJob(id, operation, ids);
       const scr = operation !== 'delete';
-      const replLabel = scr ? `${replacement.mode === 'custom' ? `"${(replacement.customText ?? '').slice(0, 40)}"` : 'Lorem Ipsum'} + "${SCRAMBLE_SIGNATURE}"` : null;
+      const replLabel = scr ? `${replacement.mode === 'custom' ? `"${(replacement.customText ?? '').slice(0, 40)}"` : 'Random words'} + "${SCRAMBLE_SIGNATURE}"` : null;
       const res = await confirmOperation(preview, d, settings(), { replacementLabel: replLabel });
       if (res.exportFirst) {
         exportBackup();

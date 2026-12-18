@@ -3,7 +3,7 @@
 A privacy-focused, local-first **digital footprint maintenance utility** that looks like a desktop utility from 1998, and manages your **YouTube**, **Reddit**, **X (Twitter)** and **Bluesky** activity in 2026.
 
 - **YouTube:** scan your comment history and delete comments and replies, with verification.
-- **Reddit:** target your **comments**, your **posts**, or both. Then **Delete**, **Scramble** (overwrite with locally generated Lorem Ipsum or your own text, followed by "Scrambled by Social Scrubber 98"; text posts only for posts), or **Scramble and Delete**. Each overwrite and each deletion is verified independently.
+- **Reddit:** target your **comments**, your **posts**, or both. Then **Delete**, **Scramble** (overwrite with random safe-for-work words such as "maple chair read forest ocean", or your own text, followed by "Scrambled by Social Scrubber 98"; text posts only for posts), or **Scramble and Delete**. Each overwrite and each deletion is verified independently.
 - **X (Twitter):** target your **posts**, your **comments (replies)**, or both, and **delete** them. Each deletion is verified by reloading the post's page. There is no scrambling on X.
 - **Bluesky:** target your **posts**, your **comments (replies)**, or both, and **delete** them. Your complete history is read through the official AT Protocol API, and every deletion is confirmed against your repository.
 - **Backups:** export your original posts and comments to JSON, CSV or a searchable offline HTML archive before changing anything.

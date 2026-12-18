@@ -181,7 +181,7 @@ describe('X adapter (simulated x.com)', () => {
     expect(final.totals.completed).toBe(posts.length);
     for (const t of x.tweets.filter((t) => !t.repostOf)) expect(!!t.deleted).toBe(!x.isReply(t));
     await expect(
-      service.createJob({ platform: 'x', operation: 'scramble', itemIds: replies.map((v) => v.item.id), expectedAccountId: me.id, replacement: { mode: 'lorem' }, confirmation: { acknowledged: true } }),
+      service.createJob({ platform: 'x', operation: 'scramble', itemIds: replies.map((v) => v.item.id), expectedAccountId: me.id, replacement: { mode: 'words' }, confirmation: { acknowledged: true } }),
     ).rejects.toMatchObject({ code: 'unsupported' });
   }, 60_000);
 });

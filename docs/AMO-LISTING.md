@@ -28,7 +28,7 @@ Social Scrubber 98 cleans up your own social media history in bulk, with the loo
 
 WHAT IT DOES
 • YouTube: scan your comment history and delete comments and replies.
-• Reddit: target your comments, your posts, or both. Delete them, overwrite ("scramble") them with filler or your own text, signed "Scrambled by Social Scrubber 98", or overwrite and then delete.
+• Reddit: target your comments, your posts, or both. Delete them, overwrite ("scramble") them with random everyday words or your own text, signed "Scrambled by Social Scrubber 98", or overwrite and then delete.
 • X (Twitter): target your posts, your replies, or both, and delete them.
 • Bluesky: target your posts, your replies, or both, and delete them.
 

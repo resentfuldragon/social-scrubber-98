@@ -17,7 +17,7 @@ Social Scrubber 98 is a pnpm/TypeScript monorepo. Everything except the thin Fir
 │ ScrubberService (application facade)  │  │ descriptor  (capabilities, columns…)   │
 │ BulkEngine · QueueStore · ItemStore   │  │ adapter     (background side logic)    │
 │ filters · backup exporters · logger   │  │ agent       (runs inside the platform  │
-│ registry · settings · lorem           │  │              page, no credentials out) │
+│ registry · settings · random words    │  │              page, no credentials out) │
 └───────────────┬───────────────────────┘  └───────────────┬────────────────────────┘
                 │ depends only on interfaces                │
 ┌───────────────▼────────┐ ┌───────────────┐ ┌─────────────▼──────┐ ┌──────────────┐
@@ -35,7 +35,7 @@ Social Scrubber 98 is a pnpm/TypeScript monorepo. Everything except the thin Fir
 | `shared-types` | Data model (`ContentItem`, `JobRecord`, `TaskRecord`…), `PlatformError`, the `PlatformAdapter` contract, `PlatformDescriptor` and capabilities, settings, filter and log types | — |
 | `entitlements` | `EntitlementProvider` interface; `UnlockedEntitlements` (everything enabled, no limits) | — |
 | `storage` | `Collection` / `DocumentDatabase` / `KeyValueStore` interfaces; IndexedDB, in-memory and WebExtension `storage.local` implementations | shared-types |
-| `core` | Bulk engine, queue persistence, filters and selection, Lorem Ipsum, backups (JSON/CSV/HTML), activity log, platform registry, settings normalisation, `ScrubberService` facade and its UI-facing API contract | shared-types, storage, entitlements |
+| `core` | Bulk engine, queue persistence, filters and selection, random replacement words, backups (JSON/CSV/HTML), activity log, platform registry, settings normalisation, `ScrubberService` facade and its UI-facing API contract | shared-types, storage, entitlements |
 | `browser-bridge` | Port-based RPC (`RpcClient`, `serveRpc`), the `PageSession` browser-interaction abstraction, agent hosting | shared-types |
 | `platform-reddit` | Reddit descriptor, page agent (same-origin requests inside a Reddit tab), adapter (ownership, pagination, rate limiting, error mapping, verification) | shared-types, browser-bridge |
 | `platform-youtube` | YouTube descriptor, My Activity page agent (DOM), adapter (batched reload verification) | shared-types, browser-bridge |

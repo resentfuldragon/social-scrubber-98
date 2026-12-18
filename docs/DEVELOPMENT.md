@@ -57,7 +57,7 @@ See [TESTING.md](TESTING.md) for the full matrix. Quick summary:
 | --- | --- | --- |
 | Engine | `packages/core/tests/engine.test.ts` | Pause/resume, cancel, retries, rate limits, account switch, session expiry, restart recovery, duplicates, partial scramble-and-delete, batched verification and throttling |
 | Service | `packages/core/tests/service.test.ts` | Empty and large histories, multi-page scans, refresh, scan cancel, account change mid-scan, previews, typed confirmation, automatic snapshots, text-storage opt-out, data removal |
-| Modules | `packages/core/tests/core-modules.test.ts` | Filters, selection, Lorem Ipsum, redaction, URL allow-listing, log queries and pruning, JSON/CSV/HTML export escaping, settings clamping, registry validation |
+| Modules | `packages/core/tests/core-modules.test.ts` | Filters, selection, random replacement words, redaction, URL allow-listing, log queries and pruning, JSON/CSV/HTML export escaping, settings clamping, registry validation |
 | Storage | `packages/storage/tests` | Memory and IndexedDB collections (via fake-indexeddb), key-value stores |
 | Bridge | `packages/browser-bridge/tests` | RPC values and errors, events, cancel, timeout, disconnect, allow-listed methods, agent hosting |
 | Reddit | `packages/platform-reddit/tests` | Agent and adapter against a simulated Reddit: auth, pagination, 1,000-item cap, ownership, modhash handling, edit/delete/verify, archived comments, rate limits, errors, end-to-end job |

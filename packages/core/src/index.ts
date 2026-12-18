@@ -1,5 +1,5 @@
 export * from './util/index.ts';
-export * from './text/lorem.ts';
+export * from './text/random-words.ts';
 export * from './filters/index.ts';
 export * from './logger/index.ts';
 export * from './registry/index.ts';

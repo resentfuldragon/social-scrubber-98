@@ -9,7 +9,7 @@ async function boot(): Promise<void> {
     await svc.startScan('reddit', 'full');
     while ((await svc.overview()).platforms.find((p) => p.descriptor.id === 'reddit')!.scan.state === 'running') await new Promise((r) => setTimeout(r, 50));
     const items = (await svc.listItems('reddit')).items.slice(0, 120).map((v) => v.item.id);
-    await svc.createJob({ platform: 'reddit', operation: 'scramble_delete', itemIds: items, expectedAccountId: 't2_fixture', replacement: { mode: 'lorem' }, confirmation: { acknowledged: true, typed: 'DELETE' } });
+    await svc.createJob({ platform: 'reddit', operation: 'scramble_delete', itemIds: items, expectedAccountId: 't2_fixture', replacement: { mode: 'words' }, confirmation: { acknowledged: true, typed: 'DELETE' } });
   }
   await startPopup(document.getElementById('app')!, harnessPortFactory);
 }

@@ -10,7 +10,8 @@ import {
   exportCsv,
   exportHtml,
   exportJson,
-  generateLorem,
+  generateRandomWords,
+  SAFE_WORDS,
   withScrambleSignature,
   jsonForScript,
   maskAccount,
@@ -89,18 +90,28 @@ describe('filters', () => {
   });
 });
 
-describe('lorem', () => {
-  it('generates markdown-safe text of roughly the requested length', () => {
-    const t = generateLorem({ length: 120, rng: seededRng(1) });
+describe('random words', () => {
+  it('generates lowercase words from the safe list, about the requested length', () => {
+    const t = generateRandomWords({ length: 120, rng: seededRng(1) });
     expect(t.length).toBeGreaterThanOrEqual(120);
-    expect(t.length).toBeLessThan(260);
-    expect(t).toMatch(/^[A-Za-z ,.]+$/);
-    expect(generateLorem({ length: 120, rng: seededRng(1) })).toBe(t);
-    expect(generateLorem({ length: 120, rng: seededRng(2) })).not.toBe(t);
+    expect(t.length).toBeLessThan(135);
+    expect(t).toMatch(/^[a-z]+( [a-z]+)+$/);
+    const words = t.split(' ');
+    expect(words.every((w) => SAFE_WORDS.includes(w))).toBe(true);
+    expect(words.some((w, i) => i > 0 && w === words[i - 1])).toBe(false);
+    expect(generateRandomWords({ length: 120, rng: seededRng(1) })).toBe(t);
+    expect(generateRandomWords({ length: 120, rng: seededRng(2) })).not.toBe(t);
+  });
+
+  it('uses a large list of unique, plain lowercase words', () => {
+    expect(SAFE_WORDS.length).toBeGreaterThanOrEqual(500);
+    expect(new Set(SAFE_WORDS).size).toBe(SAFE_WORDS.length);
+    for (const w of SAFE_WORDS) expect(w).toMatch(/^[a-z]{3,10}$/);
+    for (const w of ['maple', 'chair', 'read', 'forest', 'ocean', 'axiom', 'rug', 'fish', 'total']) expect(SAFE_WORDS).toContain(w);
   });
 
   it('signs scrambled text once, as its own paragraph', () => {
-    expect(withScrambleSignature('Lorem ipsum dolor.')).toBe('Lorem ipsum dolor.\n\nScrambled by Social Scrubber 98');
+    expect(withScrambleSignature('maple chair read')).toBe('maple chair read\n\nScrambled by Social Scrubber 98');
     expect(withScrambleSignature('[removed]  \n')).toBe('[removed]\n\nScrambled by Social Scrubber 98');
     expect(withScrambleSignature('Bye.\n\nScrambled by Social Scrubber 98')).toBe('Bye.\n\nScrambled by Social Scrubber 98');
     expect(withScrambleSignature('   ')).toBe('Scrambled by Social Scrubber 98');

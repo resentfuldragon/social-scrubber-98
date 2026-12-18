@@ -34,11 +34,11 @@ export function operationRequiresDelete(op: OperationKind): boolean {
 }
 
 export interface ReplacementSpec {
-  /** `lorem`: locally generated Lorem Ipsum. `custom`: user supplied text. */
-  mode: 'lorem' | 'custom';
+  /** `words`: random safe-for-work words generated locally. `custom`: user supplied text. */
+  mode: 'words' | 'custom';
   customText?: string;
   /** Approximate length of generated text. `match` mirrors the original length where known. */
-  loremLength?: 'match' | 'short' | 'medium' | 'long';
+  wordsLength?: 'match' | 'short' | 'medium' | 'long';
 }
 
 export interface JobOptions {

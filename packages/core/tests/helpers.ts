@@ -74,7 +74,7 @@ export async function runJob(h: Harness, operation: 'delete' | 'scramble' | 'scr
     operation,
     itemIds: ids,
     expectedAccountId: h.adapter.account?.id ?? 'acct-1',
-    replacement: operation === 'delete' ? null : { mode: 'lorem', loremLength: 'short' },
+    replacement: operation === 'delete' ? null : { mode: 'words', wordsLength: 'short' },
     confirmation: { acknowledged: true, typed: 'DELETE' },
     ...extra,
   });
