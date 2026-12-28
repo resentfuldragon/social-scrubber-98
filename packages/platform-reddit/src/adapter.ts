@@ -111,6 +111,8 @@ export function toDiscovered(c: RawComment): DiscoveredItem {
 export class RedditAdapter implements PlatformAdapter {
   readonly descriptor = redditDescriptor;
   private lastRequestAt = 0;
+  /** Set when Reddit refuses /api/info (HTTP 403): items are then checked on their own pages. */
+  private infoRefused = false;
   private lastRate: RateInfo | null = null;
   private lastRateAt = 0;
   private readonly now: () => number;
@@ -291,22 +293,49 @@ export class RedditAdapter implements PlatformAdapter {
   }
 
   async verify(ref: ItemRef, exp: Expectation, signal?: AbortSignal): Promise<VerificationResult> {
-    const r = await this.call<InfoResult>('info', [[ref.nativeId]], signal);
-    const err = this.errorFor(r, 'verifying');
-    if (err) throw err;
-    return this.judge(r.comments.find((c) => c.name === ref.nativeId), exp);
+    if (!this.infoRefused) {
+      const r = await this.call<InfoResult>('info', [[ref.nativeId]], signal);
+      if (!this.refusedInfo(r)) {
+        const err = this.errorFor(r, 'verifying');
+        if (err) throw err;
+        return this.judge(r.comments.find((c) => c.name === ref.nativeId), exp);
+      }
+    }
+    return this.verifyOnPage(ref, exp, signal);
   }
 
   async verifyMany(refs: ItemRef[], exp: Expectation, signal?: AbortSignal): Promise<Map<string, VerificationResult>> {
     const out = new Map<string, VerificationResult>();
     for (let i = 0; i < refs.length; i += 100) {
       const chunk = refs.slice(i, i + 100);
-      const r = await this.call<InfoResult>('info', [chunk.map((c) => c.nativeId)], signal);
-      const err = this.errorFor(r, 'verifying');
-      if (err) throw err;
-      for (const ref of chunk) out.set(ref.itemId, this.judge(r.comments.find((c) => c.name === ref.nativeId), exp));
+      if (!this.infoRefused) {
+        const r = await this.call<InfoResult>('info', [chunk.map((c) => c.nativeId)], signal);
+        if (!this.refusedInfo(r)) {
+          const err = this.errorFor(r, 'verifying');
+          if (err) throw err;
+          for (const ref of chunk) out.set(ref.itemId, this.judge(r.comments.find((c) => c.name === ref.nativeId), exp));
+          continue;
+        }
+      }
+      for (const ref of chunk) out.set(ref.itemId, await this.verifyOnPage(ref, exp, signal));
     }
     return out;
+  }
+
+  /** Reddit refused /api/info itself (HTTP 403 without an API error): stop using it for this session. */
+  private refusedInfo(r: InfoResult): boolean {
+    if (r.status === 403 && !r.networkError) this.infoRefused = true;
+    return this.infoRefused;
+  }
+
+  /** Check one item on its own page (`<permalink>.json`), the same kind of read the scan uses. */
+  private async verifyOnPage(ref: ItemRef, exp: Expectation, signal?: AbortSignal): Promise<VerificationResult> {
+    if (!ref.permalink) throw new PlatformError('forbidden', 'Reddit refused the verification request (HTTP 403), and this item has no link to check it on its own page.');
+    const r = await this.call<InfoResult>('thing', [ref.nativeId, ref.permalink], signal);
+    const err = this.errorFor(r, 'verifying');
+    if (err) throw err;
+    const v = this.judge(r.comments.find((c) => c.name === ref.nativeId), exp);
+    return { ...v, detail: `${v.detail} (checked on its own page)` };
   }
 
   verificationPolicy(): VerificationPolicy {

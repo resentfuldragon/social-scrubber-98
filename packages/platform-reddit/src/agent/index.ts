@@ -139,6 +139,15 @@ function errorsOf(json: unknown): [string, string][] {
 }
 
 const FULLNAME = /^t[13]_[a-z0-9]{1,16}$/i;
+/** A post or comment permalink path as Reddit returns it (`/r/sub/comments/<post>/<slug>/[<comment>/]`). */
+const PERMALINK = /^\/(?:r|u|user)\/[A-Za-z0-9_-]{1,32}\/comments\/[a-z0-9]{1,16}\/(?:[^/?#]{0,300}\/)?(?:[a-z0-9]{1,16}\/?)?$/i;
+
+/** Error tuple for a 200 answer that is not in the shape Reddit's API uses (e.g. an HTML page). */
+const UNEXPECTED: [string, string] = ['UNEXPECTED_RESPONSE', 'Reddit did not answer in the expected format.'];
+
+function isListing(json: unknown): boolean {
+  return Array.isArray((json as { data?: { children?: unknown } } | null)?.data?.children);
+}
 const WHERE = new Set(['comments', 'submitted']);
 const USERNAME = /^[A-Za-z0-9_-]{1,32}$/;
 const SORTS = new Set(['new', 'top', 'controversial', 'hot']);
@@ -234,6 +243,7 @@ export function createRedditAgent(env: RedditAgentEnv) {
       if (sort === 'top' || sort === 'controversial') q.set('t', 'all');
       if (after) q.set('after', after);
       const { json, base } = await request(`/user/${encodeURIComponent(username)}/${where}.json?${q}`);
+      if (base.status === 200 && !isListing(json)) return { ...base, errors: [UNEXPECTED], after: null, comments: [] };
       return { ...base, ...commentsOf(json) };
     },
 
@@ -241,7 +251,24 @@ export function createRedditAgent(env: RedditAgentEnv) {
       const ids = fullnames.filter((f) => FULLNAME.test(f)).slice(0, 100);
       if (!ids.length) return { status: 200, rate: rateOf(null), errors: [], networkError: null, comments: [] };
       const { json, base } = await request(`/api/info.json?raw_json=1&id=${ids.join(',')}`);
+      if (base.status === 200 && !isListing(json)) return { ...base, errors: [UNEXPECTED], comments: [] };
       return { ...base, comments: commentsOf(json).comments };
+    },
+
+    /**
+     * One post or comment, read from its own page (`<permalink>.json`). Used to
+     * verify when Reddit refuses /api/info. Returns the item if Reddit lists it.
+     */
+    async thing(fullname: string, permalink: string): Promise<InfoResult> {
+      if (!FULLNAME.test(fullname)) throw new Error('Invalid id.');
+      const path = String(permalink).replace(/^https:\/\/(?:www|old)\.reddit\.com(?=\/)/, '');
+      if (!PERMALINK.test(path)) throw new Error('Invalid permalink.');
+      const { json, base } = await request(`${path.endsWith('/') ? path : `${path}/`}.json?raw_json=1&limit=1&depth=1`);
+      if (base.status !== 200) return { ...base, comments: [] };
+      // [post listing, comment listing]
+      const listing = Array.isArray(json) ? (fullname.startsWith('t3_') ? json[0] : json[1]) : null;
+      if (!isListing(listing)) return { ...base, errors: [UNEXPECTED], comments: [] };
+      return { ...base, comments: commentsOf(listing).comments.filter((c) => c.name.toLowerCase() === fullname.toLowerCase()) };
     },
 
     async edit(fullname: string, text: string, expectedAccountId: string): Promise<AgentHttpResult> {
@@ -249,7 +276,9 @@ export function createRedditAgent(env: RedditAgentEnv) {
       if (typeof text !== 'string' || !text.trim() || text.length > 10_000) throw new Error('Invalid replacement text.');
       const auth = await authorize(expectedAccountId);
       if (!auth.ok) return auth.result;
-      const { base } = await request('/api/editusertext', form({ api_type: 'json', thing_id: fullname, text, uh: auth.modhash }));
+      const { json, base } = await request('/api/editusertext', form({ api_type: 'json', thing_id: fullname, text, uh: auth.modhash }));
+      // With api_type=json Reddit always answers {"json": {"errors": [...], ...}}; anything else is not an acknowledgement.
+      if (base.status === 200 && typeof (json as { json?: unknown } | null)?.json !== 'object') return { ...base, errors: [UNEXPECTED] };
       return explainForbidden(base, expectedAccountId);
     },
 
@@ -257,7 +286,9 @@ export function createRedditAgent(env: RedditAgentEnv) {
       if (!FULLNAME.test(fullname)) throw new Error('Invalid comment id.');
       const auth = await authorize(expectedAccountId);
       if (!auth.ok) return auth.result;
-      const { base } = await request('/api/del', form({ id: fullname, uh: auth.modhash }));
+      const { json, base } = await request('/api/del', form({ id: fullname, uh: auth.modhash }));
+      // Reddit answers a deletion with a JSON object (usually {}).
+      if (base.status === 200 && (json === null || typeof json !== 'object')) return { ...base, errors: [UNEXPECTED] };
       return explainForbidden(base, expectedAccountId);
     },
   };
@@ -265,4 +296,4 @@ export function createRedditAgent(env: RedditAgentEnv) {
 
 export type RedditAgent = ReturnType<typeof createRedditAgent>;
 
-export const REDDIT_AGENT_METHODS = ['whoami', 'listing', 'info', 'edit', 'del'] as const;
+export const REDDIT_AGENT_METHODS = ['whoami', 'listing', 'info', 'thing', 'edit', 'del'] as const;

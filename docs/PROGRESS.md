@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-11. Version 0.1.0._
+_Last updated: 2026-12-28. Version 0.1.1._
 
 ## Stages
 
@@ -14,7 +14,7 @@ _Last updated: 2026-12-11. Version 0.1.0._
 | 4 — Shared processing infrastructure | Done | Persistent queue, stage-level persistence, pause/resume/cancel/retry, restart recovery with confirmation, account-switch detection, progress and ETA, filters, capability registry |
 | 5 — Backups and privacy | Done | JSON, CSV, offline HTML archive; retention settings; activity log; data removal; text-storage opt-out; minimal permissions |
 | 6 — Visual polish | Done | Original pixel-art icons (16–128 px), bevels, segmented progress, dialogs, menus, list view with classic scrollbar, tooltips, high-contrast theme, scaling, reduced motion |
-| 7 — Quality assurance | Done | 121 unit and integration tests (11 suites), a UI walkthrough in Chromium, and an end-to-end run in real Firefox 162. See [TESTING.md](TESTING.md). |
+| 7 — Quality assurance | Done | 125 unit and integration tests (11 suites), a UI walkthrough in Chromium, and an end-to-end run in real Firefox 162. See [TESTING.md](TESTING.md). |
 | 8 — Packaging and release | Done | `pnpm package` → add-on ZIP + source ZIP (reproducible); `web-ext lint` 0 errors / 0 warnings; `pnpm sign`; CI and tag-triggered signed releases; AMO listing material |
 | 9 — Real-account test pass | In progress (maintainer) | [Real-account checklist](TESTING.md#real-account-checklist) |
 
@@ -67,7 +67,7 @@ _Last updated: 2026-12-11. Version 0.1.0._
 ## Next steps
 
 1. Run the [real-account checklist](TESTING.md#real-account-checklist) on YouTube, Reddit, X and Bluesky, and adjust selectors or endpoints if a platform differs.
-2. Publish: a signed GitHub release (tag `v0.1.0`), then the AMO listing ([AMO-LISTING.md](AMO-LISTING.md)).
+2. List on addons.mozilla.org ([AMO-LISTING.md](AMO-LISTING.md)). v0.1.0 is published as a signed GitHub release.
 3. Import from the Reddit data export and the X archive (`tweets.js`) to reach items beyond the listing limits.
 4. YouTube watch-page deletion as a fallback, if My Activity deletion turns out not to remove comments on YouTube (RB-3).
 5. Bluesky: delete through atproto OAuth (needs a client-metadata file, e.g. on GitHub Pages); likes and reposts.

@@ -28,6 +28,10 @@ export class FakeReddit {
   /** Fail the next N requests matching a predicate. */
   failNext: { match: (path: string) => boolean; status: number; body?: unknown; times: number }[] = [];
   listingCap = 1000;
+  /** Answer /api/info with HTTP 403 (as some live sessions do). */
+  infoForbidden = false;
+  /** Answer the next N requests matching a predicate with a 200 HTML page instead of JSON. */
+  htmlNext: { match: (path: string) => boolean; times: number }[] = [];
 
   seed(n: number, opts: { author?: string; start?: number } = {}): this {
     for (let i = 0; i < n; i++) {
@@ -132,6 +136,22 @@ export class FakeReddit {
       fail.times--;
       return this.json(fail.status, fail.body ?? { error: fail.status });
     }
+    const html = this.htmlNext.find((f) => f.times > 0 && f.match(url.pathname));
+    if (html) {
+      html.times--;
+      return new Response('<!DOCTYPE html><html><body>Something went wrong</body></html>', { status: 200, headers: { 'content-type': 'text/html; charset=UTF-8' } });
+    }
+    // A post or comment page as JSON: [post listing, comment listing].
+    const page = /^\/r\/[^/]+\/comments\/([^/]+)\/[^/]*\/(?:([^/]+)\/)?\.json$/.exec(url.pathname);
+    if (page) {
+      const listing = (things: FakeComment[]) => ({ kind: 'Listing', data: { after: null, children: things.map((c) => this.toThing(c)) } });
+      if (page[2]) {
+        const c = this.comments.find((x) => !x.post && x.id === page[2]);
+        return this.json(200, [listing([]), listing(c ? [c] : [])]);
+      }
+      const p = this.comments.find((x) => x.post && x.id === page[1]);
+      return this.json(200, [listing(p ? [p] : []), listing([])]);
+    }
     if (url.pathname === '/api/me.json') {
       if (!this.user) return this.json(200, {});
       return this.json(200, { kind: 't2', data: { id: this.user.id, name: this.user.name, modhash: this.user.modhash } });
@@ -151,6 +171,7 @@ export class FakeReddit {
       return this.json(200, { kind: 'Listing', data: { after: nextAfter, children: page.map((c) => this.toThing(c)) } });
     }
     if (url.pathname === '/api/info.json') {
+      if (this.infoForbidden) return this.json(403, { message: 'Forbidden', error: 403 });
       const ids = (url.searchParams.get('id') ?? '').split(',');
       const found = this.comments.filter((c) => ids.includes(`${this.kindOf(c)}_${c.id}`));
       return this.json(200, { kind: 'Listing', data: { after: null, children: found.map((c) => this.toThing(c)) } });

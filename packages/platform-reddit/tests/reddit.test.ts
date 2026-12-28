@@ -276,3 +276,80 @@ describe('Reddit posts (simulated server)', () => {
     expect(logs.some((l) => /Reddit post t3_p0 overwritten and deleted/.test(l.message))).toBe(true);
   });
 });
+
+describe('Reddit when /api/info is refused or answers unexpectedly (simulated server)', () => {
+  async function serviceFor(r: FakeReddit) {
+    r.rateRemaining = 10_000;
+    const { adapter } = setup(r);
+    const registry = new PlatformRegistry().register(adapter.descriptor, () => adapter);
+    const service = await ScrubberService.create({
+      db: new MemoryDatabase(DB_SCHEMA),
+      kv: new MemoryKeyValueStore(),
+      registry,
+      entitlements: new UnlockedEntitlements(),
+      appVersion: 'test',
+      sleep: async () => {},
+      rng: seededRng(3),
+      scanPageDelayMs: 0,
+    });
+    await service.startScan('reddit', 'full');
+    while ((await service.overview()).platforms[0]!.scan.state === 'running') await new Promise((x) => setTimeout(x, 1));
+    const ids = (await service.listItems('reddit')).items.map((v) => v.item.id);
+    return { service, ids };
+  }
+  const job = (service: ScrubberService, operation: 'scramble' | 'scramble_delete' | 'delete', ids: string[]) =>
+    service.createJob({
+      platform: 'reddit',
+      operation,
+      itemIds: ids,
+      expectedAccountId: 't2_abc123',
+      replacement: operation === 'delete' ? null : { mode: 'words', wordsLength: 'short' },
+      confirmation: { acknowledged: true },
+    });
+
+  it('verifies overwrites and deletions on each item\'s own page when /api/info returns 403', async () => {
+    const r = new FakeReddit().seed(6).seedPosts(3);
+    r.infoForbidden = true;
+    const { service, ids } = await serviceFor(r);
+    const { job: j } = await job(service, 'scramble_delete', ids);
+    await service.engine.idle();
+    const final = (await service.queue.getJob(j.id))!;
+    expect(final.state).toBe('completed');
+    // 6 comments and 2 text posts; the link post cannot be overwritten and fails.
+    expect(final.totals.completed).toBe(8);
+    expect(final.totals.failed).toBe(1);
+    expect(r.comments.filter((c) => c.deleted)).toHaveLength(8);
+    // /api/info was tried once, then every check used the item's page.
+    expect(r.requests.filter((q) => q.path.startsWith('/api/info.json'))).toHaveLength(1);
+    expect(r.requests.filter((q) => /\/comments\/.+\/\.json/.test(q.path)).length).toBeGreaterThanOrEqual(16);
+    const tasks = await service.listTasks(j.id);
+    const done = tasks.find((t) => t.state === 'completed')!;
+    expect(done.stages.find((s) => s.kind === 'verify_edit')?.detail).toContain('checked on its own page');
+  });
+
+  it('does not count an edit as done when Reddit answers with a page instead of JSON', async () => {
+    const r = new FakeReddit().seed(2);
+    const { service, ids } = await serviceFor(r);
+    const before = r.comments.map((c) => c.body);
+    r.htmlNext.push({ match: (p) => p === '/api/editusertext', times: 10 });
+    const { job: j } = await job(service, 'scramble', ids);
+    await service.engine.idle();
+    const final = (await service.queue.getJob(j.id))!;
+    expect(final.totals.completed).toBe(0);
+    expect(r.comments.map((c) => c.body)).toEqual(before);
+    const logs = await service.queryLogs({});
+    expect(JSON.stringify(logs)).toContain('UNEXPECTED_RESPONSE');
+  });
+
+  it('does not confirm a deletion from an answer it cannot read', async () => {
+    const r = new FakeReddit().seed(1);
+    const { service, ids } = await serviceFor(r);
+    r.htmlNext.push({ match: (p) => p === '/api/info.json', times: 10 });
+    const { job: j } = await job(service, 'delete', ids);
+    await service.engine.idle();
+    const final = (await service.queue.getJob(j.id))!;
+    expect(final.totals.completed).toBe(0);
+    const task = (await service.listTasks(j.id))[0]!;
+    expect(task.stages.find((s) => s.kind === 'verify_delete')?.state).not.toBe('completed');
+  });
+});

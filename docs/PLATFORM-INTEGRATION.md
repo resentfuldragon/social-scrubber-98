@@ -61,6 +61,7 @@ The Reddit page agent (`packages/platform-reddit/src/agent`) runs inside a Reddi
 | `whoami` | `GET /api/me.json` → username and account id. The **modhash** stays inside the agent. |
 | `listing` | `GET /user/<name>/comments.json` (comments) or `GET /user/<name>/submitted.json` (posts), each with `?limit=100&sort=<new|top|controversial|hot>[&t=all]&after=<t1_…|t3_…>&raw_json=1` |
 | `info` | `GET /api/info.json?id=t1_a,t1_b…&raw_json=1` (up to 100) |
+| `thing` | `GET <permalink>.json?raw_json=1&limit=1&depth=1`: one post or comment from its own page, used when `/api/info` is refused |
 | `edit` | `POST /api/editusertext` (`api_type=json`, `thing_id`, `text`, `uh=<modhash>`), after a fresh identity check |
 | `del` | `POST /api/del` (`id`, `uh=<modhash>`), after a fresh identity check |
 
@@ -75,7 +76,8 @@ The adapter then:
 - paginates with `after`. Reddit listings stop at about **1,000 items per sort order**, so when the `new` listing is capped it also walks `top`, `controversial` and `hot` and warns that very old comments may need the Reddit data export;
 - self-limits to **at most one request per second** and honours `X-Ratelimit-Remaining` / `X-Ratelimit-Reset` (sleeping briefly, or raising a rate-limit pause), `Retry-After`, HTTP 429 and `RATELIMIT` API errors ("try again in N minutes");
 - maps `TOO_OLD`/archived/locked to `edit_refused`, `NOT_AUTHOR` to `not_owner`, and 401/403 (after re-checking identity) to `auth_required` or `account_mismatch`;
-- **verifies** each overwrite (`/api/info` returns exactly the replacement text) and each deletion (`/api/info` shows author `[deleted]`, or no longer returns the comment).
+- **verifies** each overwrite (`/api/info` returns exactly the replacement text) and each deletion (`/api/info` shows author `[deleted]`, or no longer returns the comment). Some live sessions get HTTP 403 from `/api/info` while every other read works (seen in a real-account test, December 2026). The adapter then checks each item on its own page (`<permalink>.json`) for the rest of the session;
+- counts an edit as done only when Reddit answers in its API format (`{"json": {"errors": …}}`), and a listing or check only when it is a Reddit listing. A 200 answer in any other form (for example an HTML page) pauses the job instead of being read as success or as "deleted".
 
 Generated replacement words come from a fixed list of about 540 everyday words (nature, food, household objects, simple verbs and adjectives), chosen to avoid people, bodies, violence, drugs, politics, brands and slang double meanings. They are lowercase letters and spaces only, so Markdown rendering cannot change them and verification can compare the text exactly.
 

@@ -1,6 +1,6 @@
 {
   "name": "social-scrubber-98",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Social Scrubber 98 — a local-first digital footprint maintenance utility (Firefox extension + shared core).",
   "license": "MIT",
