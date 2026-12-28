@@ -303,6 +303,36 @@ describe('BulkEngine — pause, resume, cancel, retry, restart', () => {
     expect(c.totals.completed + c.totals.canceled).toBe(20);
   });
 
+  it('on Stop, verifies an edit that was already sent instead of calling it canceled', async () => {
+    let jobId = '';
+    let stopped = false;
+    const h = await makeHarness({
+      count: 5,
+      latencyMs: 5,
+      // Press Stop while the first edit is on its way to the platform.
+      fail: (op) => {
+        if (op === 'edit' && !stopped) {
+          stopped = true;
+          void h.service.cancelJob(jobId);
+        }
+        return null;
+      },
+    });
+    const ids = await scanAll(h);
+    const { job } = await h.service.createJob({ platform: 'mock', operation: 'scramble', itemIds: ids, expectedAccountId: 'acct-1', replacement: { mode: 'words' }, confirmation: { acknowledged: true } });
+    jobId = job.id;
+    await h.service.engine.idle();
+    const final = (await h.service.queue.getJob(job.id))!;
+    expect(final.state).toBe('canceled');
+    // The edit that reached the platform is recorded as done (and was verified), the rest as canceled.
+    expect(h.adapter.callCount('edit')).toBe(1);
+    expect(final.totals.completed).toBe(1);
+    expect(final.totals.canceled).toBe(4);
+    const done = (await h.service.listTasks(job.id)).find((t) => t.state === 'completed')!;
+    expect(done.stages.map((s) => s.state)).toEqual(['completed', 'completed']);
+    expect(h.adapter.comments.get(done.nativeId)!.body).toBe(done.replacementText);
+  });
+
   it('manual retry re-processes only failed comments, after confirmation', async () => {
     let broken = true;
     const h = await makeHarness({ count: 3, settings: { maxRetries: 0 }, fail: (op, id) => (broken && op === 'delete' && id === 'c2' ? new PlatformError('forbidden', 'Nope.') : null) });

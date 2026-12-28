@@ -666,11 +666,11 @@ export class BulkEngine {
   /** Returns true when the job stopped because of a pause or cancel request. */
   private async handleControl(job: JobRecord, ctl: RunControl): Promise<boolean> {
     if (ctl.cancel) {
-      if (this.batch.length) {
-        // Deletions already performed are verified before the job closes, so records stay accurate.
-        const fresh = new RunControlNoAbort();
-        await this.flushBatch(job, this.deps.adapters.adapter(job.platform), fresh).catch(() => undefined);
-      }
+      // Edits and deletions that already reached the platform are verified before the job closes,
+      // so they are recorded as done (or overwritten, not deleted) rather than canceled.
+      const adapter = this.deps.adapters.adapter(job.platform);
+      if (this.batch.length) await this.flushBatch(job, adapter, new RunControlNoAbort()).catch(() => undefined);
+      await this.verifySentStages(job, adapter).catch(() => undefined);
       await this.finalizeCanceled(job, [...this.activeTasks.values()]);
       return true;
     }
@@ -679,6 +679,41 @@ export class BulkEngine {
       return true;
     }
     return false;
+  }
+
+  /**
+   * On Stop: for each unfinished task whose edit or deletion has been sent but not yet verified,
+   * run that one verification (nothing new is sent to the platform).
+   */
+  private async verifySentStages(job: JobRecord, adapter: PlatformAdapter): Promise<void> {
+    const ctx = { platform: job.platform, operation: job.operation, jobId: job.id } as const;
+    for (const task of this.activeTasks.values()) {
+      if (isTerminalTaskState(task.state)) continue;
+      const i = task.stages.findIndex((s) => s.state !== 'completed' && s.state !== 'skipped');
+      const stage = task.stages[i];
+      const sent = task.stages[i - 1];
+      if (!stage || (stage.kind !== 'verify_edit' && stage.kind !== 'verify_delete')) continue;
+      if (!sent || sent.state !== 'completed' || (sent.kind !== 'edit' && sent.kind !== 'delete')) continue;
+      if (adapter.verificationPolicy(stage.kind).mode !== 'immediate') continue;
+      const item = await this.deps.items.get(task.itemId);
+      if (!item) continue;
+      try {
+        const v = await adapter.verify(toItemRef(item), this.expectationFor(task, stage.kind), new AbortController().signal);
+        stage.detail = v.detail;
+        if (v.verified) {
+          stage.state = 'completed';
+          stage.completedAt = this.now();
+        }
+      } catch {
+        continue; // left unverified; it is canceled below
+      }
+      if (task.stages.every((s) => s.state === 'completed' || s.state === 'skipped')) {
+        await this.completeTask(job, task, item.id);
+        await this.deps.log.success(this.successMessage(job, task), ctx);
+      } else {
+        await this.saveTask(task);
+      }
+    }
   }
 
   private nextTask(): TaskRecord | null {

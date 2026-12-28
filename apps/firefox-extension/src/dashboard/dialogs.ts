@@ -286,7 +286,7 @@ export class ProgressWindow {
     const ok = await messageBox({
       title: 'Stop Operation',
       kind: 'question',
-      message: h('div', {}, h('p', { text: 'Stop this operation? Items already processed stay processed; the rest are canceled.' }), h('p', { class: 'muted', text: 'Deletions already sent are verified before the job closes.' })),
+      message: h('div', {}, h('p', { text: 'Stop this operation? Items already processed stay processed; the rest are canceled.' }), h('p', { class: 'muted', text: 'An edit or deletion that was already sent is checked before the job closes.' })),
       buttons: [
         { label: 'Stop', value: 'stop', default: true },
         { label: 'Keep Running', value: 'keep' },
